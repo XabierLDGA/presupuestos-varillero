@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.4.1</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.4.2</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -954,6 +954,7 @@ npm start    # http://localhost:8080</code></pre>
         <li>Controles a medida en el mismo estilo: selector de diámetro, controles segmentados (granizo o parking, horizontal o vertical, y la tabla que se edita en Ajustes), interruptores tipo iOS para urgencia, desplazamiento y aluminio, y una cuadrícula de fotos con botón de quitar.</li>
         <li>Formulario compacto: etiqueta a la izquierda y campo a la derecha en la misma fila (como los Ajustes del iPhone); solo los textos largos llevan la etiqueta encima. Campos de 44 px de alto (el mínimo de Apple para tocar) y letra de 16 px en los campos, para que iOS no haga zoom al enfocar.</li>
         <li>Teclado numérico con <code>inputmode="decimal"</code> o <code>numeric</code> en vez de <code>type="number"</code>, que en iOS en español da problemas con la coma decimal.</li>
+        <li>Con el teclado abierto, la barra del total y las pestañas se esconden para que no se suban pegadas encima de él, y vuelven al cerrarlo (<a href="#hallazgos">§13</a>).</li>
         <li>Márgenes con <code>env(safe-area-inset-*)</code> para la isla dinámica y la barra de inicio.</li>
         <li>Icono: la cara del gato de Varilleros Silvestre con la gorra «VS», sacada del icono que pasó él (con las esquinas rellenas de azul, porque iOS redondea las suyas). El logo completo sale de serie en la cabecera del PDF: <code>assets/logo.jpg</code>, recortado de <code>assets/originales/</code>.</li>
       </ul>
@@ -970,6 +971,7 @@ npm start    # http://localhost:8080</code></pre>
             <tr><td>21 tests unitarios (<code>npm test</code>): ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
             <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo (el cursor va a Impactos), 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>Teclado (Edge sin ventana con pantalla táctil emulada): al enfocar un campo se ocultan las dos barras, al pasar a otro campo no parpadean, al cerrar vuelven, y con un interruptor no se ocultan</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Web publicada en GitHub Pages con el service worker activo</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>Safari de iOS real: tocar las piezas con el dedo, teclado numérico, cámara, compartir el PDF a WhatsApp y Mail</td><td><span class="pill warn">En pruebas</span></td></tr>
           </tbody>
@@ -980,6 +982,20 @@ npm start    # http://localhost:8080</code></pre>
     <!-- ============================================ -->
     <section id="hallazgos">
       <h2><span class="num">13</span>Hallazgos y decisiones de diseño</h2>
+
+      <div class="hallazgo medio">
+        <span class="sev medio">Corregido en la 0.4.2</span>
+        <h3>Las barras fijas de abajo se subían encima del teclado</h3>
+        <p>
+          La barra del total y las pestañas van con <code>position: fixed</code> abajo. Al abrir el
+          teclado en el iPhone se movían y quedaban encima de él, tapando el formulario. Ahora,
+          en pantallas táctiles (<code>pointer: coarse</code>), mientras haya foco en un campo de
+          texto, número o desplegable, el <code>&lt;body&gt;</code> lleva la clase
+          <code>con-teclado</code> y las dos barras se ocultan. Los interruptores y las casillas no
+          cuentan, porque no abren teclado. Al pasar de un campo a otro se espera 80 ms antes de
+          volver a mirar el foco, para que no parpadeen. En el ordenador no se ocultan.
+        </p>
+      </div>
 
       <div class="hallazgo info">
         <span class="sev info">Decisión</span>

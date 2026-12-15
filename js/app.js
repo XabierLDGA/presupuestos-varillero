@@ -12,7 +12,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.4.1';
+const VERSION_APP = '0.4.2';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -670,6 +670,21 @@ function ir() {
   window.scrollTo(0, 0);
 }
 
+// ════════════════════════════ Teclado ════════════════════════════
+
+/**
+ * Mientras se escribe en el móvil, la barra del total y las pestañas se
+ * esconden: si no, iOS las sube y quedan pegadas encima del teclado.
+ */
+function vigilarTeclado() {
+  const tactil = matchMedia('(pointer: coarse)');
+  const escribe = (el) => el?.matches?.('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select');
+  const actualizar = () => document.body.classList.toggle('con-teclado', tactil.matches && escribe(document.activeElement));
+  document.addEventListener('focusin', actualizar);
+  // Al pasar de un campo a otro hay un instante sin foco: se espera un poco para no parpadear.
+  document.addEventListener('focusout', () => setTimeout(actualizar, 80));
+}
+
 // ════════════════════════════ Arranque ════════════════════════════
 
 /** Primera vez que se abre la app: datos de serie del negocio (luego se cambian en Ajustes). */
@@ -800,6 +815,7 @@ async function iniciar() {
   const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('#aviso-instalar').hidden = instalada || !/iPhone|iPad|iPod/.test(navigator.userAgent);
 
+  vigilarTeclado();
   window.addEventListener('hashchange', ir);
   ir();
 

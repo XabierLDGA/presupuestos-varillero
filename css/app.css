@@ -223,6 +223,9 @@ select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px 
 .barra-total-importe { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .barra-total .boton-principal { flex-shrink: 0; min-height: 42px; }
 
+/* Con el teclado abierto no se ven: así no se suben pegadas encima de él. */
+body.con-teclado .barra-total, body.con-teclado .pestanas { display: none; }
+
 /* ── Pestañas ── */
 .pestanas {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;

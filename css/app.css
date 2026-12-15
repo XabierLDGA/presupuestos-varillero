@@ -7,8 +7,8 @@
   --tinta: #1B232B;
   --tinta-suave: #56616B;
   --linea: #C9CFD5;
-  --acento: #E8731C;  /* naranja del logo de Varilleros Silvestre */
-  --acento-pulsado: #C9600F;
+  --acento: #EF8C3F;  /* naranja del logo de Varilleros Silvestre */
+  --acento-pulsado: #DB7A2F;
   --peligro: #B3261E;
 
   --radio-campo: 9px;
@@ -89,7 +89,7 @@ input, textarea {
   -webkit-appearance: none; appearance: none;
 }
 textarea { resize: vertical; line-height: 1.35; }
-input:focus, textarea:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(232, 115, 28, .5); }
+input:focus, textarea:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(239, 140, 63, .5); }
 input::placeholder, textarea::placeholder { color: #9AA3AB; }
 
 .con-unidad { position: relative; display: block; }
@@ -125,7 +125,7 @@ select {
   border: 1px solid var(--linea); border-radius: var(--radio-campo);
   -webkit-appearance: none; appearance: none;
 }
-select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(232, 115, 28, .5); }
+select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(239, 140, 63, .5); }
 
 /* ── Horizontal / Vertical ── */
 .segmentos { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: var(--radio-campo); background: var(--fondo); }
@@ -271,7 +271,7 @@ body.con-teclado .barra-total, body.con-teclado .pestanas { display: none; }
 .aviso {
   margin: 0 0 8px; padding: 10px 12px;
   border-left: 4px solid var(--acento); border-radius: var(--radio-campo);
-  background: #FDECDF; font-size: .87rem;
+  background: #FDF0E4; font-size: .87rem;
 }
 .aviso-flotante {
   position: fixed; left: 12px; right: 12px; z-index: 20;

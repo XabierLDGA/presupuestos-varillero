@@ -12,7 +12,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.4.2';
+const VERSION_APP = '0.4.3';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -211,11 +211,20 @@ function seleccionarPieza(id) {
   borrador.seleccionada = id;
   rellenarEditor();
   recalcular();
-  if (id) {
-    // Al número de impactos directamente: en iOS abre el teclado numérico.
-    $('#input-impactos').focus({ preventScroll: true });
-    $('#editor-pieza').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
+  if (id) centrarEditor();
+}
+
+/** Lleva la ficha de la pieza al centro del hueco libre entre la cabecera y la barra del total. */
+function centrarEditor() {
+  const ficha = $('#editor-pieza').getBoundingClientRect();
+  const arriba = $('.cabecera').getBoundingClientRect().bottom;
+  const barra = $('#barra-total');
+  const abajo = barra.hidden ? window.innerHeight : barra.getBoundingClientRect().top;
+  const hueco = abajo - arriba;
+  // Si la ficha no cabe entera, se pega debajo de la cabecera para que se vea su título.
+  const margen = Math.max(8, (hueco - ficha.height) / 2);
+  const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: window.scrollY + ficha.top - arriba - margen, behavior: suave ? 'smooth' : 'auto' });
 }
 
 function rellenarCalculadora(b) {

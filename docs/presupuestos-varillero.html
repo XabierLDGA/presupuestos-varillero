@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.4.2</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.4.3</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -610,8 +610,7 @@
       <p>
         En <strong>Daños</strong> está el coche visto desde arriba con los laterales abiertos, como
         en su plantilla: <strong>I</strong> a la izquierda y <strong>D</strong> a la derecha. Al tocar
-        una pieza se abre debajo su ficha con el cursor ya en <em>Impactos</em> (en el iPhone sale el
-        teclado numérico): tipo de daño (granizo o parking), nº de impactos, diámetro, si la pieza es
+        una pieza se abre debajo su ficha y la pantalla se desplaza para dejarla centrada: tipo de daño (granizo o parking), nº de impactos, diámetro, si la pieza es
         horizontal o vertical (viene puesto según la pieza), aluminio y, si hace falta, un precio a
         mano que manda sobre la tabla. La pieza se pinta en amarillo con su precio y aparece en la
         lista de debajo. Para pasar a otra pieza basta con tocarla. Lo que no es una pieza va en
@@ -969,8 +968,9 @@ npm start    # http://localhost:8080</code></pre>
           <tbody>
             <tr><td>Transcripción de las tablas: mismas filas y columnas que el original, y ninguna columna ni fila baja de precio (así se cazan las erratas al copiar)</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>21 tests unitarios (<code>npm test</code>): ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
-            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo (el cursor va a Impactos), 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Teclado (Edge sin ventana con pantalla táctil emulada): al enfocar un campo se ocultan las dos barras, al pasar a otro campo no parpadean, al cerrar vuelven, y con un interruptor no se ocultan</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Web publicada en GitHub Pages con el service worker activo</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>Safari de iOS real: tocar las piezas con el dedo, teclado numérico, cámara, compartir el PDF a WhatsApp y Mail</td><td><span class="pill warn">En pruebas</span></td></tr>
@@ -1005,7 +1005,12 @@ npm start    # http://localhost:8080</code></pre>
           él la marcaría en el papel. Los laterales van abiertos a cada lado, como en su plantilla,
           porque así cada puerta y aleta es lo bastante grande para el dedo. Los montantes son la
           única pieza estrecha, y por eso también se pueden abrir desde la lista de piezas con daño.
-          Al tocar una pieza, el cursor va directo al número de impactos para escribir sin más toques.
+          Al tocar una pieza, la página se desplaza para dejar su ficha centrada en el hueco libre
+          entre la cabecera y la barra del total (o pegada bajo la cabecera, si no cabe entera).
+          En la 0.4.0 el cursor iba directo a <em>Impactos</em>, pero el teclado empujaba la ficha
+          y no quedaba centrada, así que desde la 0.4.3 el teclado sale al tocar el campo. En las
+          aletas, el precio va en la parte ancha de la pieza, lejos del hueco de la rueda, para que
+          quepa incluso «1.000 €».
         </p>
         <p>
           La primera versión (0.4.0) usaba rectángulos redondeados. Él pidió que tuviera «forma de

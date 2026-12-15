@@ -335,3 +335,16 @@ body.con-teclado .barra-total, body.con-teclado .pestanas { display: none; }
 .segmentos.tres span { font-size: .82rem; }
 input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 #reparaciones:empty::before { content: 'Para lo que no sea una pieza del coche.'; }
+
+/* ── Easter egg (js/sorpresa.js) ── */
+.sorpresa { position: fixed; inset: 0; z-index: 100; overflow: hidden; touch-action: none; }
+.sorpresa-tarjeta {
+  position: absolute; inset: 0; transform: translateY(-100%);
+  display: grid; place-items: center; padding: 32px;
+  background: var(--acento); color: var(--tinta);
+}
+.sorpresa-tarjeta p {
+  margin: 0; max-width: 12ch; text-align: center;
+  font-size: clamp(2.4rem, 13vw, 5rem); font-weight: 900; line-height: 1.02; letter-spacing: -0.03em;
+}
+.sorpresa-tarjeta img { width: 100%; height: 100%; object-fit: cover; }

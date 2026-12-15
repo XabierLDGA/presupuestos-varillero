@@ -11,7 +11,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.3.0';
+const VERSION_APP = '0.3.1';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',

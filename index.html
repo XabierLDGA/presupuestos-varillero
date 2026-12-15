@@ -36,19 +36,23 @@
       </div>
       <form id="form-calcular" autocomplete="off" novalidate>
         <fieldset class="bloque">
-          <legend>Cliente y vehículo</legend>
+          <legend>Cliente</legend>
           <label class="campo"><span>Nombre</span>
             <input name="cliente.nombre" autocomplete="off" autocapitalize="words"></label>
           <label class="campo"><span>Teléfono</span>
             <input name="cliente.telefono" type="tel" inputmode="tel"></label>
           <label class="campo"><span>Correo</span>
             <input name="cliente.email" type="email" inputmode="email" autocapitalize="off"></label>
-          <label class="campo"><span>Vehículo</span>
-            <input name="vehiculo.modelo" placeholder="Marca y modelo" autocapitalize="words"></label>
-          <label class="campo"><span>Matrícula</span>
-            <input name="vehiculo.matricula" placeholder="1234 ABC" autocapitalize="characters"></label>
           <label class="campo"><span>NIF</span>
             <input name="cliente.nif" placeholder="Opcional" autocapitalize="characters"></label>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Vehículo</legend>
+          <label class="campo"><span>Marca y modelo</span>
+            <input name="vehiculo.modelo" placeholder="Ford Focus" autocapitalize="words"></label>
+          <label class="campo"><span>Matrícula</span>
+            <input name="vehiculo.matricula" placeholder="1234 ABC" autocapitalize="characters"></label>
         </fieldset>
 
         <fieldset class="bloque asistente">

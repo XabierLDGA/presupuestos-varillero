@@ -1,0 +1,10 @@
+{
+  "name": "presupuestos-varillero",
+  "private": true,
+  "type": "module",
+  "description": "PWA para calcular, generar y enviar presupuestos desde el iPhone",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "node tools/servidor.mjs"
+  }
+}

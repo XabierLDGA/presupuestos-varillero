@@ -34,7 +34,7 @@ export const VERSION_FORMULA = 'provisional-1';
 export const CAMPOS = [
   { id: 'golpes',   etiqueta: 'Golpes',         unidad: 'golpes', tipo: 'entero',  defecto: '', obligatorio: true },
   { id: 'diametro', etiqueta: 'Diámetro',       unidad: 'mm',     tipo: 'decimal', defecto: '', obligatorio: true },
-  { id: 'km',       etiqueta: 'Desplazamiento', unidad: 'km',     tipo: 'decimal', defecto: '', ayuda: 'Ida y vuelta. Déjalo vacío si no cobras desplazamiento.' },
+  { id: 'km',       etiqueta: 'Desplazamiento', unidad: 'km',     tipo: 'decimal', defecto: '', ayuda: 'Ida y vuelta. Vacío si no se cobra.' },
 ];
 
 /** Precios unitarios editables en Ajustes. */

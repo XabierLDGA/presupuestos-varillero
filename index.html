@@ -49,7 +49,7 @@
 
         <fieldset class="bloque">
           <legend>Cliente</legend>
-          <label class="campo"><span>Nombre o empresa</span>
+          <label class="campo"><span>Nombre</span>
             <input name="cliente.nombre" autocomplete="off" autocapitalize="words"></label>
           <label class="campo"><span>Teléfono</span>
             <input name="cliente.telefono" type="tel" inputmode="tel"></label>
@@ -57,10 +57,10 @@
             <input name="cliente.email" type="email" inputmode="email" autocapitalize="off"></label>
           <label class="campo"><span>NIF</span>
             <input name="cliente.nif" autocapitalize="characters"></label>
-          <label class="campo"><span>Dirección</span>
+          <label class="campo apilado"><span>Dirección</span>
             <textarea name="cliente.direccion" rows="2"></textarea></label>
-          <label class="campo"><span>Descripción del trabajo</span>
-            <textarea name="obra" rows="3" placeholder="Qué se va a hacer y dónde"></textarea></label>
+          <label class="campo apilado"><span>Descripción del trabajo</span>
+            <textarea name="obra" rows="2" placeholder="Qué se va a hacer y dónde"></textarea></label>
         </fieldset>
 
         <section class="bloque desglose" aria-live="polite">
@@ -73,7 +73,7 @@
     <!-- ───────────── Presupuestos (histórico) ───────────── -->
     <section id="vista-presupuestos" class="vista" data-titulo="Presupuestos" hidden>
       <div id="aviso-copia" class="aviso" hidden></div>
-      <label class="campo buscador"><span class="oculto">Buscar</span>
+      <label class="campo apilado buscador"><span class="oculto">Buscar</span>
         <input id="buscar" type="search" placeholder="Buscar por cliente, número o trabajo" autocomplete="off"></label>
       <ul id="lista-presupuestos" class="lista"></ul>
       <p id="lista-vacia" class="vacio" hidden>Aún no hay presupuestos. Crea el primero desde <a href="#/calcular">Calcular</a>.</p>
@@ -96,17 +96,17 @@
         <fieldset class="bloque">
           <legend>Tus datos</legend>
           <p class="ayuda">Salen en la cabecera de cada presupuesto.</p>
-          <label class="campo"><span>Nombre o razón social</span>
+          <label class="campo"><span>Nombre o empresa</span>
             <input name="nombre" autocapitalize="words"></label>
           <label class="campo"><span>NIF</span>
             <input name="nif" autocapitalize="characters"></label>
-          <label class="campo"><span>Dirección</span>
+          <label class="campo apilado"><span>Dirección</span>
             <textarea name="direccion" rows="2"></textarea></label>
           <label class="campo"><span>Teléfono</span>
             <input name="telefono" type="tel" inputmode="tel"></label>
           <label class="campo"><span>Correo</span>
             <input name="email" type="email" inputmode="email" autocapitalize="off"></label>
-          <div class="campo">
+          <div class="campo apilado">
             <span>Logo</span>
             <img id="logo-vista" alt="Tu logo" hidden>
             <div class="fila-botones">
@@ -122,7 +122,7 @@
             <span class="con-unidad"><input name="ivaPct" inputmode="decimal"><span class="unidad">%</span></span></label>
           <label class="campo"><span>Validez</span>
             <span class="con-unidad"><input name="validezDias" inputmode="numeric" pattern="[0-9]*"><span class="unidad">días</span></span></label>
-          <label class="campo"><span>Condiciones y forma de pago</span>
+          <label class="campo apilado"><span>Condiciones y forma de pago</span>
             <textarea name="condiciones" rows="4"></textarea></label>
         </fieldset>
 

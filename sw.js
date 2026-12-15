@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra sin conexión.
 // ⚠ Al publicar cambios, sube VERSION para que los móviles descarguen lo nuevo.
-const VERSION = 'v0.1.1';
+const VERSION = 'v0.1.2';
 const CACHE = `presupuestos-${VERSION}`;
 
 const FICHEROS = [
@@ -22,7 +22,10 @@ const FICHEROS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHEROS)).then(() => self.skipWaiting()));
+  // cache: 'reload' → baja los ficheros de la red, no de la caché HTTP del navegador
+  // (GitHub Pages la mantiene 10 min y podría colarse la versión anterior).
+  const peticiones = FICHEROS.map((f) => new Request(f, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(peticiones)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

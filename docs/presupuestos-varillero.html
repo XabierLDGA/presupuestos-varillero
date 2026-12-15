@@ -950,7 +950,8 @@ npm start    # http://localhost:8080</code></pre>
       </div>
       <ul>
         <li>Tipografía del sistema (SF Pro en el iPhone), sin fuentes externas, para que funcione sin conexión. Cifras tabulares en los importes.</li>
-        <li>Controles a medida en el mismo estilo: selector de tamaño, control segmentado para horizontal o vertical, interruptor tipo iOS para la urgencia y una cuadrícula de fotos con botón de quitar.</li>
+        <li>El dibujo del coche es la pieza central de Calcular: piezas en gris claro con borde gris, en amarillo cuando tienen daño (con su precio dentro) y con borde grueso grafito la que se está editando. Cristales en gris azulado, ruedas y paragolpes en gris, y la I y la D en rojo, como en su plantilla.</li>
+        <li>Controles a medida en el mismo estilo: selector de diámetro, controles segmentados (granizo o parking, horizontal o vertical, y la tabla que se edita en Ajustes), interruptores tipo iOS para urgencia, desplazamiento y aluminio, y una cuadrícula de fotos con botón de quitar.</li>
         <li>Formulario compacto: etiqueta a la izquierda y campo a la derecha en la misma fila (como los Ajustes del iPhone); solo los textos largos llevan la etiqueta encima. Campos de 44 px de alto (el mínimo de Apple para tocar) y letra de 16 px en los campos, para que iOS no haga zoom al enfocar.</li>
         <li>Teclado numérico con <code>inputmode="decimal"</code> o <code>numeric</code> en vez de <code>type="number"</code>, que en iOS en español da problemas con la coma decimal.</li>
         <li>Márgenes con <code>env(safe-area-inset-*)</code> para la isla dinámica y la barra de inicio.</li>
@@ -985,10 +986,19 @@ npm start    # http://localhost:8080</code></pre>
         <h3>El coche de su plantilla, dentro de la app</h3>
         <p>
           En vez de un formulario con un desplegable de piezas, se toca la pieza en el dibujo, como
-          él la marcaría en el papel. Los laterales van abiertos y planos (puertas y aletas a cada
-          lado) porque así cada pieza es lo bastante grande para el dedo. Los montantes son la
+          él la marcaría en el papel. Los laterales van abiertos a cada lado, como en su plantilla,
+          porque así cada puerta y aleta es lo bastante grande para el dedo. Los montantes son la
           única pieza estrecha, y por eso también se pueden abrir desde la lista de piezas con daño.
           Al tocar una pieza, el cursor va directo al número de impactos para escribir sin más toques.
+        </p>
+        <p>
+          La primera versión (0.4.0) usaba rectángulos redondeados. Él pidió que tuviera «forma de
+          coche realista», así que en la 0.4.1 las piezas pasaron a ser siluetas: vista de arriba
+          con un contorno continuo, morro y trasera redondeados, cintura más estrecha, retrovisores,
+          parabrisas y luneta curvos; y los laterales con el perfil del coche, los huecos de rueda,
+          las ruedas y las ventanillas encima de las puertas. Las siluetas están dibujadas a mano
+          con trazados SVG (solo <code>M</code>, <code>L</code>, <code>C</code> y <code>Z</code>), y
+          el lado derecho es el reflejo del izquierdo.
         </p>
       </div>
 

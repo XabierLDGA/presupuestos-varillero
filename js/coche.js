@@ -75,6 +75,17 @@ export function trazos(d) {
   return out;
 }
 
+/**
+ * Los montantes son demasiado estrechos para escribir en horizontal: el
+ * número y el precio van girados, a lo largo de la pieza (se leen de abajo arriba).
+ */
+function textoVertical(g, precio) {
+  const girar = (y) => `transform="rotate(-90 ${g.lx} ${y})"`;
+  if (precio == null) return `<text class="num estrecha" x="${g.lx}" y="${g.ly}" ${girar(g.ly)}>${g.id}</text>`;
+  return `<text class="num estrecha" x="${g.lx}" y="${g.ly + 30}" ${girar(g.ly + 30)}>${g.id}</text>
+      <text class="precio" x="${g.lx}" y="${g.ly - 12}" ${girar(g.ly - 12)}>${precioCorto.format(precio)} €</text>`;
+}
+
 const precioCorto = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
 
 /**
@@ -90,7 +101,7 @@ export function svgCoche({ precios = {}, seleccionada = null, interactivo = true
   const piezas = GEOMETRIA.map((g) => {
     const precio = precios[g.id];
     const danada = precio != null;
-    const conPrecio = danada && !g.estrecha;
+    const conPrecio = danada;
     const clase = ['pieza', danada && 'danada', g.id === seleccionada && 'sel'].filter(Boolean).join(' ');
     const etiqueta = `${g.id}, ${nombre(g.id)}${danada ? `, ${precioCorto.format(precio)} euros` : ''}`;
     const accesible = interactivo
@@ -98,8 +109,9 @@ export function svgCoche({ precios = {}, seleccionada = null, interactivo = true
       : `aria-label="${etiqueta}"`;
     return `<g class="${clase}" data-pieza="${g.id}" ${accesible}>
       <path d="${g.d}"/>
-      <text class="num${g.estrecha ? ' estrecha' : ''}" x="${g.lx}" y="${conPrecio && !g.py ? g.ly - 8 : g.ly}">${g.id}</text>
-      ${conPrecio ? `<text class="precio" x="${g.px ?? g.lx}" y="${g.py ?? g.ly + 10}">${precioCorto.format(precio)} €</text>` : ''}
+      ${g.estrecha ? textoVertical(g, conPrecio ? precio : null) : `
+      <text class="num" x="${g.lx}" y="${conPrecio && !g.py ? g.ly - 8 : g.ly}">${g.id}</text>
+      ${conPrecio ? `<text class="precio" x="${g.px ?? g.lx}" y="${g.py ?? g.ly + 10}">${precioCorto.format(precio)} €</text>` : ''}`}
     </g>`;
   }).join('');
   const lados = LADOS.map((l) => `<text class="lado" x="${l.x}" y="${l.y}">${l.texto}</text>`).join('');

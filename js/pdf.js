@@ -268,8 +268,14 @@ function dibujarCoche(doc, x0, y0, ancho, danadas) {
     const danada = danadas.has(g.id);
     doc.setFillColor(...(danada ? ACENTO : GRIS_PIEZA)).setDrawColor(...(danada ? TINTA : [142, 151, 159])).setLineWidth(danada ? 0.35 : 0.25);
     trazar(g.d, 'FD');
-    doc.setFont('helvetica', 'bold').setFontSize(g.estrecha ? 6.5 : 9).setTextColor(...TINTA);
-    doc.text(g.id, x0 + g.lx * k, y0 + g.ly * k, { align: 'center', baseline: 'middle' });
+    doc.setFont('helvetica', 'bold').setFontSize(g.estrecha ? 7 : 9).setTextColor(...TINTA);
+    if (g.estrecha) {
+      // Montantes: texto girado a lo largo de la pieza, centrado a mano (jsPDF gira desde el punto de inicio).
+      const ancho = doc.getTextWidth(g.id);
+      doc.text(g.id, x0 + g.lx * k + 0.85, y0 + g.ly * k + ancho / 2, { angle: 90 });
+    } else {
+      doc.text(g.id, x0 + g.lx * k, y0 + g.ly * k, { align: 'center', baseline: 'middle' });
+    }
   }
   doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...ROJO);
   for (const l of LADOS) doc.text(l.texto, x0 + l.x * k, y0 + l.y * k, { align: 'center', baseline: 'middle' });

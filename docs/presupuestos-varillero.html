@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.4.3</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.4.4</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -970,7 +970,7 @@ npm start    # http://localhost:8080</code></pre>
             <tr><td>21 tests unitarios (<code>npm test</code>): ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
             <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
-            <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos, también en los montantes (en vertical)</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Teclado (Edge sin ventana con pantalla táctil emulada): al enfocar un campo se ocultan las dos barras, al pasar a otro campo no parpadean, al cerrar vuelven, y con un interruptor no se ocultan</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Web publicada en GitHub Pages con el service worker activo</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>Safari de iOS real: tocar las piezas con el dedo, teclado numérico, cámara, compartir el PDF a WhatsApp y Mail</td><td><span class="pill warn">En pruebas</span></td></tr>
@@ -1010,7 +1010,10 @@ npm start    # http://localhost:8080</code></pre>
           En la 0.4.0 el cursor iba directo a <em>Impactos</em>, pero el teclado empujaba la ficha
           y no quedaba centrada, así que desde la 0.4.3 el teclado sale al tocar el campo. En las
           aletas, el precio va en la parte ancha de la pieza, lejos del hueco de la rueda, para que
-          quepa incluso «1.000 €».
+          quepa incluso «1.000 €». En los montantes, que son la pieza más estrecha, el número y el
+          precio van girados a lo largo de la pieza (se leen de abajo arriba); hasta la 0.4.3 no
+          salía su precio y «MD» se veía cortado. En el PDF, las letras de los montantes también van
+          en vertical.
         </p>
         <p>
           La primera versión (0.4.0) usaba rectángulos redondeados. Él pidió que tuviera «forma de

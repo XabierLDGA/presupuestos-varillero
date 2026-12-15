@@ -1,18 +1,19 @@
-# Presupuestos
+# Presupuestos de Varilleros Silvestre
 
-PWA para calcular el precio de un trabajo, crear el presupuesto en PDF, enviarlo por WhatsApp o correo y guardar el histórico en el propio iPhone. Es una web estática sin backend.
+PWA para presupuestar reparaciones de PDR (desabollado sin pintura): calcular el precio de cada pieza con una tabla, crear el presupuesto en PDF, enviarlo por WhatsApp o correo y guardar el histórico en el propio iPhone. Es una web estática sin backend.
 
 La documentación completa está en [`docs/presupuestos-varillero.html`](https://xabierldga.github.io/presupuestos-varillero/docs/presupuestos-varillero.html).
 
 ## Cambiar la fórmula de precio
 
-Todo está en **`js/formula.js`**, y la fórmula que hay ahora es **provisional**.
+Todo está en **`js/formula.js`**. La **tabla de precios de serie es de ejemplo**: cuadra con tres precios de su app anterior, pero el resto es inventado.
 
-- `CAMPOS`: los datos que se piden en Calcular. El formulario se genera a partir de aquí.
-- `TARIFAS`: los precios unitarios que se editan en Ajustes.
-- `calcular(valores, tarifas)`: devuelve las líneas sin IVA. El IVA, los totales y el PDF se calculan aparte.
+- Si solo cambian los números, no hay que tocar código: se editan en la app, en **Ajustes → Precios** (tabla de nº de abolladuras × tamaño, recargo por pieza vertical y urgencia).
+- `tarifasPorDefecto()`: la tabla y los importes de serie.
+- `precioReparacion()`: el precio de una pieza según la tabla (es lo que usa el asistente).
+- `calcular()`: junta reparaciones y suplementos en líneas sin IVA. El IVA, los totales y el PDF van aparte.
 
-Al cambiarla, actualiza `tests/formula.test.js` con un caso real y sube `VERSION_FORMULA`.
+Si cambia la forma de calcular, actualiza `tests/formula.test.js` con casos reales y sube `VERSION_FORMULA`.
 
 ## Probar en local
 

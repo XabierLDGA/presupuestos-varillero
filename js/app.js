@@ -6,13 +6,14 @@ import {
   tarifasPorDefecto, tablaDe, pieza, gruposDe, calcular,
 } from './formula.js';
 import { svgCoche } from './coche.js';
+import { iniciarSorpresa } from './sorpresa.js';
 import { totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
 import * as db from './db.js';
 import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.7.0';
+const VERSION_APP = '0.7.1';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -902,6 +903,7 @@ async function iniciar() {
   $('#aviso-instalar').hidden = instalada || !/iPhone|iPad|iPod/.test(navigator.userAgent);
 
   vigilarTeclado();
+  iniciarSorpresa();
   window.addEventListener('hashchange', ir);
   ir();
 

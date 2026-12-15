@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.7.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.7.1</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -991,6 +991,20 @@ npm start    # http://localhost:8080</code></pre>
     <!-- ============================================ -->
     <section id="hallazgos">
       <h2><span class="num">13</span>Hallazgos y decisiones de diseño</h2>
+
+      <div class="hallazgo info">
+        <span class="sev info">Easter egg</span>
+        <h3>Una tarjeta sorpresa</h3>
+        <p>
+          Cada cierto tiempo, al azar entre 20 segundos y 3 minutos, baja por la pantalla en 10
+          segundos una tarjeta naranja opaca que la ocupa entera y dice «No olvides que Xabi es un
+          crack». Mientras pasa no deja tocar la app. Está en <code>js/sorpresa.js</code>: el texto
+          está en <code>TEXTO</code>, y para poner una imagen basta con dejarla en
+          <code>assets/</code>, poner su ruta en <code>IMAGEN</code> y añadirla a <code>sw.js</code>.
+          Añadiendo <code>?sorpresa</code> a la dirección sale al momento, para probarla. Nunca sale
+          en el PDF.
+        </p>
+      </div>
 
       <div class="hallazgo medio">
         <span class="sev medio">Corregido en la 0.4.2</span>

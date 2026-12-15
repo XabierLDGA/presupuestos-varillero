@@ -8,7 +8,7 @@ La documentación completa está en [`docs/presupuestos-varillero.html`](https:/
 
 La fórmula está en **`js/formula.js`** y sus tres tablas (granizo en pieza horizontal, granizo en pieza vertical y golpes de parking, copiadas de sus PDF) en **`js/tablas.js`**.
 
-- Si solo cambian los números, no hay que tocar código: se editan en la app, en **Ajustes → Precios** (las tres tablas, urgencia, desplazamiento y recargo de aluminio).
+- Si solo cambian los números, no hay que tocar código: se editan en la app, en **Ajustes → Precios**: urgencia, desplazamiento y recargo de aluminio a la vista, y cada tabla se abre tocándola (en solo lectura; **Editar precios** para cambiarla).
 - `precioPieza()`: precio de una pieza según su tabla. Si los impactos caen entre dos filas, usa la siguiente.
 - `calcular()`: junta piezas, desmontaje, otros conceptos, descuento P.T.P. y suplementos en líneas sin IVA.
 - `js/coche.js`: el dibujo del coche de su plantilla (piezas 0-10, MD y MI), que comparten la app y el PDF.

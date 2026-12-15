@@ -159,6 +159,17 @@
       </div>
     </section>
 
+    <!-- ───────────── Una tabla de precios (desde Ajustes) ───────────── -->
+    <section id="vista-tabla" class="vista" data-titulo="Tabla de precios" hidden>
+      <div class="bloque">
+        <h2 id="tabla-titulo"></h2>
+        <p class="ayuda" id="tabla-ayuda"></p>
+        <div class="tabla-precios" id="tabla-precios"></div>
+        <button type="button" class="boton-principal ancho" id="boton-editar-tabla">Editar precios</button>
+        <button type="button" class="boton-texto" id="boton-tabla-serie">Volver a la tabla original</button>
+      </div>
+    </section>
+
     <!-- ───────────── Ajustes ───────────── -->
     <section id="vista-ajustes" class="vista" data-titulo="Ajustes" hidden>
       <form id="form-ajustes" autocomplete="off" novalidate>
@@ -199,11 +210,9 @@
 
         <fieldset class="bloque">
           <legend>Precios</legend>
-          <p class="ayuda">Tus tablas de la Escuela Varilleros. Fila: nº de impactos (si cae entre dos filas, se usa la siguiente). Columna: diámetro. Una casilla vacía no tiene precio y se pone a mano. Los cambios valen para los presupuestos nuevos.</p>
-          <div class="segmentos tres" id="selector-tabla" role="radiogroup" aria-label="Tabla que editas"></div>
-          <div class="tabla-precios" id="tabla-precios"></div>
+          <p class="ayuda">Tus tablas de la Escuela Varilleros. Toca una para verla o cambiar sus precios.</p>
+          <ul class="lista-tablas" id="lista-tablas"></ul>
           <div id="campos-tarifas"></div>
-          <button type="button" class="boton-texto" id="boton-tabla-serie">Volver a las tablas originales</button>
         </fieldset>
       </form>
 

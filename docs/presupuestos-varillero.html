@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.6.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.7.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -626,8 +626,13 @@
       <p>
         <strong>Ajustes</strong> se guarda solo, sin botón: sus datos para la cabecera del PDF
         (nombre, NIF, dirección, teléfono, correo, Instagram y logo), el IVA, los días de validez,
-        las condiciones, las <strong>tres tablas de precios</strong>, los importes de urgencia y
-        desplazamiento, el recargo de aluminio y la copia de seguridad.
+        las condiciones, los importes de urgencia y desplazamiento, el recargo de aluminio y la
+        copia de seguridad. Las <strong>tres tablas de precios</strong> no están a la vista en Ajustes
+        (eran demasiado grandes y todo era editable): hay una lista con las tres y un resumen de cada una.
+        Al tocar una se abre su pantalla (<code>#/tabla/granizoH</code>, <code>granizoV</code> o
+        <code>parking</code>) en <strong>solo lectura</strong>; para cambiar precios hay que pulsar
+        <em>Editar precios</em>, y <em>Hecho</em> la vuelve a bloquear. En edición se guarda sola y
+        aparece <em>Volver a la tabla original</em>, que solo afecta a esa tabla.
       </p>
     </section>
 
@@ -954,7 +959,7 @@ npm start    # http://localhost:8080</code></pre>
       <ul>
         <li>Tipografía del sistema (SF Pro en el iPhone), sin fuentes externas, para que funcione sin conexión. Cifras tabulares en los importes.</li>
         <li>El dibujo del coche es la pieza central de Calcular: piezas en gris claro con borde gris, en naranja cuando tienen daño (con su precio dentro) y con borde grueso grafito la que se está editando. Cristales en gris azulado, ruedas y paragolpes en gris, y la I y la D en rojo, como en su plantilla.</li>
-        <li>Controles a medida en el mismo estilo: selector de diámetro, controles segmentados (granizo o parking, horizontal o vertical, y la tabla que se edita en Ajustes), interruptores tipo iOS para urgencia, desplazamiento y aluminio, y una cuadrícula de fotos con botón de quitar.</li>
+        <li>Controles a medida en el mismo estilo: selector de diámetro, controles segmentados (granizo o parking, horizontal o vertical), lista de tablas en Ajustes con su pantalla de solo lectura, interruptores tipo iOS para urgencia, desplazamiento y aluminio, y una cuadrícula de fotos con botón de quitar.</li>
         <li>Formulario compacto: etiqueta a la izquierda y campo a la derecha en la misma fila (como los Ajustes del iPhone); solo los textos largos llevan la etiqueta encima. Campos de 44 px de alto (el mínimo de Apple para tocar) y letra de 16 px en los campos, para que iOS no haga zoom al enfocar.</li>
         <li>Teclado numérico con <code>inputmode="decimal"</code> o <code>numeric</code> en vez de <code>type="number"</code>, que en iOS en español da problemas con la coma decimal.</li>
         <li>Con el teclado abierto, la barra del total y las pestañas se esconden para que no se suban pegadas encima de él, y vuelven al cerrarlo (<a href="#hallazgos">§13</a>).</li>
@@ -972,7 +977,7 @@ npm start    # http://localhost:8080</code></pre>
           <tbody>
             <tr><td>Transcripción de las tablas: mismas filas y columnas que el original, y ninguna columna ni fila baja de precio (así se cazan las erratas al copiar)</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>23 tests unitarios (<code>npm test</code>): varios diámetros en una pieza y piezas guardadas antes de la 0.6; ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
-            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm (260 €) y otro diámetro, 2 de 1-3 cm (90 €) = 350 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.579,75 € + 21 % = 1.911,50 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm (260 €) y otro diámetro, 2 de 1-3 cm (90 €) = 350 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, y buscar. Aparte, las tablas: lista en Ajustes, tabla de parking en solo lectura (sin campos), editar una casilla, Hecho (guardado en la base), volver a la original y volver a Ajustes. Total esperado y obtenido: 1.579,75 € + 21 % = 1.911,50 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos, también en los montantes (en vertical)</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Teclado (Edge sin ventana con pantalla táctil emulada): al enfocar un campo se ocultan las dos barras, al pasar a otro campo no parpadean, al cerrar vuelven, y con un interruptor no se ocultan</td><td><span class="pill ok">Correcto</span></td></tr>

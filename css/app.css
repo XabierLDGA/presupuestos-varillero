@@ -346,3 +346,24 @@ input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 .grupo .boton-icono { min-height: 40px; }
 .grupo .g-quitar[hidden] { display: grid !important; visibility: hidden; }
 #boton-anadir-grupo { margin-bottom: 4px; }
+
+/* ── Lista de tablas (Ajustes) y tabla en solo lectura ── */
+.lista-tablas { list-style: none; margin: 0 0 10px; padding: 0; }
+.lista-tablas a {
+  display: block; padding: 10px 28px 10px 0; border-top: 1px solid var(--linea); text-decoration: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356616B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") no-repeat right 2px center / 18px;
+}
+.lista-tablas li:last-child a { border-bottom: 1px solid var(--linea); }
+.lt-titulo { display: block; font-weight: 700; }
+.lt-resumen { display: block; color: var(--tinta-suave); font-size: .82rem; }
+.tabla-precios:not(.editando) td, .tabla-precios:not(.editando) th[scope="row"] {
+  min-width: 52px; padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #EEF0F2;
+}
+.tabla-precios:not(.editando) th[scope="row"] { color: var(--tinta); font-weight: 700; font-size: .9rem; }
+.tabla-precios:not(.editando) table { border-spacing: 0; }
+.sin-precio { color: #A9B2BA; }
+#vista-tabla .tabla-precios { max-height: calc(100dvh - 300px); overflow: auto; }
+#vista-tabla .tabla-precios thead th { position: sticky; top: 0; z-index: 1; background: var(--superficie); padding: 4px 6px 6px; }
+#vista-tabla .tabla-precios thead th:first-child { left: 0; z-index: 2; }
+#boton-editar-tabla { margin-top: 10px; }
+#boton-tabla-serie { margin-top: 6px; }

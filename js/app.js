@@ -12,7 +12,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.6.0';
+const VERSION_APP = '0.7.0';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -110,8 +110,6 @@ function pintarOpcionesFijas() {
     <label><input type="radio" name="p.tipo" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
   $('#segmentos-orientacion').innerHTML = ORIENTACIONES.map((o) => `
     <label><input type="radio" name="p.orientacion" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
-  $('#selector-tabla').innerHTML = TABLAS.map((o) => `
-    <label><input type="radio" name="tablaActiva" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
 }
 
 /** Las opciones de diámetro dependen del tipo de daño (mm en granizo, cm en parking). */
@@ -557,24 +555,68 @@ function pintarCamposTarifas() {
     .join('');
 }
 
+// ── Tablas de precios: en Ajustes solo una lista; cada tabla se abre en su pantalla,
+//    en solo lectura, y para cambiarla hay que pulsar «Editar precios».
 let tablaPintada = 'granizoH';
+let editandoTabla = false;
+
+function pintarListaTablas() {
+  $('#lista-tablas').innerHTML = TABLAS.map((x) => {
+    const t = estado.tarifas[x.id];
+    const que = x.id === 'parking' ? 'golpes' : 'impactos';
+    return `<li><a href="#/tabla/${x.id}">
+      <span class="lt-titulo">${html(x.titulo)}</span>
+      <span class="lt-resumen">De ${t.filas[0]} a ${t.filas.at(-1)} ${que}, de ${html(t.columnas[0])} a ${html(t.columnas.at(-1))}</span>
+    </a></li>`;
+  }).join('');
+}
 
 function pintarTablaPrecios(id = tablaPintada) {
   tablaPintada = id;
-  $('#form-ajustes').elements.tablaActiva.value = id;
   const t = estado.tarifas[id];
   const que = id === 'parking' ? 'golpes' : 'impactos';
+  const celda = (precio) => (precio == null || precio === '' ? '<span class="sin-precio">—</span>' : html(aTexto(precio)));
+  $('#tabla-titulo').textContent = TABLAS.find((x) => x.id === id).titulo;
+  $('#tabla-ayuda').textContent = editandoTabla
+    ? 'Toca una casilla para cambiar su precio; se guarda solo. Casilla vacía: sin precio (se pone a mano en el presupuesto). Valen para los presupuestos nuevos.'
+    : `Fila: nº de ${que} (si cae entre dos filas, se usa la siguiente). Columna: diámetro. «—»: sin precio, se pone a mano.`;
+  $('#tabla-precios').classList.toggle('editando', editandoTabla);
   $('#tabla-precios').innerHTML = `
     <table>
-      <caption class="oculto">${html(TABLAS.find((x) => x.id === id).titulo)}</caption>
       <thead><tr><th scope="col">${que === 'golpes' ? 'Golpes' : 'Impactos'}</th>${t.columnas.map((c) => `<th scope="col">${html(c)}</th>`).join('')}</tr></thead>
       <tbody>${t.filas.map((n, i) => `
         <tr>
-          <th scope="row"><input name="tabla.f.${i}" inputmode="numeric" pattern="[0-9]*" value="${n}" aria-label="Fila ${i + 1}: número de ${que}"></th>
-          ${t.precios[i].map((precio, j) => `<td><input name="tabla.p.${i}.${j}" inputmode="decimal" value="${html(aTexto(precio))}" aria-label="${n} ${que} de ${html(t.columnas[j])}, en euros"></td>`).join('')}
+          <th scope="row">${editandoTabla
+            ? `<input name="tabla.f.${i}" inputmode="numeric" pattern="[0-9]*" value="${n}" aria-label="Fila ${i + 1}: número de ${que}">`
+            : n}</th>
+          ${t.precios[i].map((precio, j) => `<td>${editandoTabla
+            ? `<input name="tabla.p.${i}.${j}" inputmode="decimal" value="${html(aTexto(precio))}" aria-label="${n} ${que} de ${html(t.columnas[j])}, en euros">`
+            : celda(precio)}</td>`).join('')}
         </tr>`).join('')}
       </tbody>
     </table>`;
+  $('#boton-editar-tabla').textContent = editandoTabla ? 'Hecho' : 'Editar precios';
+  $('#boton-tabla-serie').hidden = !editandoTabla;
+}
+
+/** Guarda la tabla que se está editando: fila vacía conserva su número; casilla vacía queda sin precio. */
+async function guardarTabla() {
+  const campo = (nombre) => $(`#tabla-precios [name="${nombre}"]`);
+  if (!campo('tabla.f.0')) return;
+  const tabla = estado.tarifas[tablaPintada];
+  tabla.filas = tabla.filas.map((n, i) => (campo(`tabla.f.${i}`).value === '' ? n : Math.round(aNumero(campo(`tabla.f.${i}`).value))));
+  tabla.precios = tabla.precios.map((fila, i) => fila.map((_p, j) => {
+    const v = campo(`tabla.p.${i}.${j}`).value.trim();
+    return v === '' ? null : aNumero(v);
+  }));
+  await db.guardarAjuste('tarifas', estado.tarifas);
+  recalcular();
+}
+
+let guardarTablaTimer;
+function guardarTablaPronto() {
+  clearTimeout(guardarTablaTimer);
+  guardarTablaTimer = setTimeout(guardarTabla, 400);
 }
 
 function rellenarAjustes() {
@@ -583,7 +625,7 @@ function rellenarAjustes() {
   f.ivaPct.value = aTexto(estado.empresa.ivaPct);
   f.validezDias.value = aTexto(estado.empresa.validezDias);
   for (const t of TARIFAS) f[`tarifa.${t.id}`].value = aTexto(estado.tarifas[t.id]);
-  pintarTablaPrecios();
+  pintarListaTablas();
   pintarLogo();
 }
 
@@ -603,13 +645,6 @@ async function guardarAjustes() {
     const v = f[`tarifa.${t.id}`].value;
     estado.tarifas[t.id] = v === '' ? defecto[t.id] : aNumero(v);
   }
-  // Tabla a la vista: una fila vacía conserva su número; una casilla vacía queda sin precio.
-  const tabla = estado.tarifas[tablaPintada];
-  tabla.filas = tabla.filas.map((n, i) => (f[`tabla.f.${i}`].value === '' ? n : Math.round(aNumero(f[`tabla.f.${i}`].value))));
-  tabla.precios = tabla.precios.map((fila, i) => fila.map((_p, j) => {
-    const v = f[`tabla.p.${i}.${j}`].value.trim();
-    return v === '' ? null : aNumero(v);
-  }));
   await Promise.all([db.guardarAjuste('empresa', estado.empresa), db.guardarAjuste('tarifas', estado.tarifas)]);
   recalcular();
 }
@@ -682,7 +717,7 @@ function ir() {
   if (!$(`#vista-${seccion}`)) { location.hash = '#/calcular'; return; }
 
   for (const s of $$('.vista')) s.hidden = s.id !== `vista-${seccion}`;
-  const pestana = seccion === 'detalle' ? 'presupuestos' : seccion;
+  const pestana = { detalle: 'presupuestos', tabla: 'ajustes' }[seccion] ?? seccion;
   for (const a of $$('.pestanas a')) {
     if (a.dataset.vista === pestana) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -690,12 +725,18 @@ function ir() {
   $('#titulo').textContent = $(`#vista-${seccion}`).dataset.titulo;
   document.body.dataset.vista = seccion;
   $('#boton-vaciar').hidden = seccion !== 'calcular';
-  $('#boton-volver').hidden = seccion !== 'detalle';
+  $('#boton-volver').hidden = seccion !== 'detalle' && seccion !== 'tabla';
+  $('#boton-volver').textContent = seccion === 'tabla' ? 'Ajustes' : 'Presupuestos';
   $('#barra-total').hidden = seccion !== 'calcular';
 
   if (seccion === 'presupuestos') pintarLista();
   if (seccion === 'detalle') pintarDetalle(decodeURIComponent(id ?? ''));
-  if (seccion === 'ajustes') prepararCopia();
+  if (seccion === 'ajustes') { prepararCopia(); pintarListaTablas(); }
+  if (seccion === 'tabla') {
+    if (!TABLAS.some((x) => x.id === id)) { location.hash = '#/ajustes'; return; }
+    editandoTabla = false;
+    pintarTablaPrecios(id);
+  }
   window.scrollTo(0, 0);
 }
 
@@ -821,14 +862,16 @@ async function iniciar() {
 
   // Presupuestos y detalle
   $('#buscar').addEventListener('input', filtrarLista);
-  $('#boton-volver').addEventListener('click', () => { location.hash = '#/presupuestos'; });
+  $('#boton-volver').addEventListener('click', () => {
+    location.hash = document.body.dataset.vista === 'tabla' ? '#/ajustes' : '#/presupuestos';
+  });
   $('#boton-enviar').addEventListener('click', enviarPDF);
   $('#boton-editar').addEventListener('click', () => estado.actual && cargarEnCalculadora(estado.actual, true));
   $('#boton-duplicar').addEventListener('click', () => estado.actual && cargarEnCalculadora(estado.actual, false));
   $('#boton-borrar').addEventListener('click', borrarActual);
 
   // Ajustes
-  $('#form-ajustes').addEventListener('input', (e) => { if (e.target.type !== 'file' && e.target.name !== 'tablaActiva') guardarAjustesPronto(); });
+  $('#form-ajustes').addEventListener('input', (e) => { if (e.target.type !== 'file') guardarAjustesPronto(); });
   $('#form-ajustes').addEventListener('submit', (e) => e.preventDefault());
   $('#logo-fichero').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) cargarLogo(f); });
   $('#boton-quitar-logo').addEventListener('click', async () => {
@@ -836,16 +879,17 @@ async function iniciar() {
     await db.guardarAjuste('empresa', estado.empresa);
     pintarLogo();
   });
-  $('#selector-tabla').addEventListener('change', async (e) => {
-    e.stopPropagation();
-    clearTimeout(guardarTimer);
-    await guardarAjustes();           // guarda la tabla que estaba a la vista antes de cambiar
-    pintarTablaPrecios(e.target.value);
+  $('#tabla-precios').addEventListener('input', guardarTablaPronto);
+  $('#boton-editar-tabla').addEventListener('click', async () => {
+    if (editandoTabla) { clearTimeout(guardarTablaTimer); await guardarTabla(); }
+    editandoTabla = !editandoTabla;
+    pintarTablaPrecios();
   });
   $('#boton-tabla-serie').addEventListener('click', async () => {
-    if (!confirm('¿Volver a las tablas originales? Se pierden los cambios que hayas hecho en las tres tablas.')) return;
-    const serie = tarifasPorDefecto();
-    for (const t of TABLAS) estado.tarifas[t.id] = serie[t.id];
+    const titulo = TABLAS.find((x) => x.id === tablaPintada).titulo;
+    if (!confirm(`¿Volver a la tabla original de «${titulo}»? Se pierden los cambios que hayas hecho en esta tabla.`)) return;
+    clearTimeout(guardarTablaTimer);
+    estado.tarifas[tablaPintada] = tarifasPorDefecto()[tablaPintada];
     await db.guardarAjuste('tarifas', estado.tarifas);
     pintarTablaPrecios();
     recalcular();

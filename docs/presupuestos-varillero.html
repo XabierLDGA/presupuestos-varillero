@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.4.4</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.5.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -612,7 +612,7 @@
         en su plantilla: <strong>I</strong> a la izquierda y <strong>D</strong> a la derecha. Al tocar
         una pieza se abre debajo su ficha y la pantalla se desplaza para dejarla centrada: tipo de daño (granizo o parking), nº de impactos, diámetro, si la pieza es
         horizontal o vertical (viene puesto según la pieza), aluminio y, si hace falta, un precio a
-        mano que manda sobre la tabla. La pieza se pinta en amarillo con su precio y aparece en la
+        mano que manda sobre la tabla. La pieza se pinta en naranja con su precio y aparece en la
         lista de debajo. Para pasar a otra pieza basta con tocarla. Lo que no es una pieza va en
         <em>Otros conceptos</em>, como línea a mano.
       </p>
@@ -794,9 +794,9 @@
         iPhone con jsPDF, en A4 y con Helvetica, que admite acentos, ñ y €.
       </p>
       <ul>
-        <li><strong>Cabecera:</strong> logo, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja amarilla.</li>
+        <li><strong>Cabecera:</strong> logo, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja naranja.</li>
         <li><strong>Datos</strong> en dos columnas con raya debajo, como los casilleros de su plantilla: a la izquierda, el vehículo (matrícula, bastidor, marca y modelo, color, fecha de reparación); a la derecha, el cliente (nombre, NIF, teléfono, correo, dirección) y la aseguradora. Solo salen los que tienen algo escrito.</li>
-        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en amarillo, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel.</li>
+        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en naranja, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel.</li>
         <li><strong>Otros conceptos:</strong> líneas a mano, descuento P.T.P. y suplementos.</li>
         <li><strong>Subtotal, IVA y total</strong>, las <strong>notas</strong> y las <strong>condiciones</strong>.</li>
         <li><strong>Fotos del daño</strong> en páginas aparte, dos por fila.</li>
@@ -934,7 +934,7 @@ npm start    # http://localhost:8080</code></pre>
       <h2><span class="num">11</span>Aspecto visual</h2>
       <p class="lede">
         Una herramienta de obra pensada para el pulgar. Fondo gris acero, tinta grafito y el
-        amarillo de seguridad solo para lo importante: el total y el botón principal.
+        naranja del logo solo para lo importante: el total, el botón principal y las piezas con daño.
       </p>
       <div class="tabla-wrap">
         <table>
@@ -942,14 +942,14 @@ npm start    # http://localhost:8080</code></pre>
           <tbody>
             <tr><td><code>--fondo</code></td><td>#E6E9EC</td><td>Fondo de la app</td></tr>
             <tr><td><code>--tinta</code></td><td>#1B232B</td><td>Texto, cabecera, barra del total y pestañas</td></tr>
-            <tr><td><code>--acento</code></td><td>#F5B800</td><td>Botón principal, pestaña activa, foco y franja del PDF</td></tr>
+            <tr><td><code>--acento</code></td><td>#E8731C</td><td>Botón principal, pestaña activa, foco, piezas con daño, interruptores y franja del PDF. Es el naranja del logo, un poco más vivo; con texto grafito encima da un contraste de 4,6:1. Hasta la 0.4.4 era amarillo #F5B800.</td></tr>
             <tr><td><code>--peligro</code></td><td>#B3261E</td><td>Borrar</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li>Tipografía del sistema (SF Pro en el iPhone), sin fuentes externas, para que funcione sin conexión. Cifras tabulares en los importes.</li>
-        <li>El dibujo del coche es la pieza central de Calcular: piezas en gris claro con borde gris, en amarillo cuando tienen daño (con su precio dentro) y con borde grueso grafito la que se está editando. Cristales en gris azulado, ruedas y paragolpes en gris, y la I y la D en rojo, como en su plantilla.</li>
+        <li>El dibujo del coche es la pieza central de Calcular: piezas en gris claro con borde gris, en naranja cuando tienen daño (con su precio dentro) y con borde grueso grafito la que se está editando. Cristales en gris azulado, ruedas y paragolpes en gris, y la I y la D en rojo, como en su plantilla.</li>
         <li>Controles a medida en el mismo estilo: selector de diámetro, controles segmentados (granizo o parking, horizontal o vertical, y la tabla que se edita en Ajustes), interruptores tipo iOS para urgencia, desplazamiento y aluminio, y una cuadrícula de fotos con botón de quitar.</li>
         <li>Formulario compacto: etiqueta a la izquierda y campo a la derecha en la misma fila (como los Ajustes del iPhone); solo los textos largos llevan la etiqueta encima. Campos de 44 px de alto (el mínimo de Apple para tocar) y letra de 16 px en los campos, para que iOS no haga zoom al enfocar.</li>
         <li>Teclado numérico con <code>inputmode="decimal"</code> o <code>numeric</code> en vez de <code>type="number"</code>, que en iOS en español da problemas con la coma decimal.</li>

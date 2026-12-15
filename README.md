@@ -2,6 +2,8 @@
 
 PWA para calcular el precio de un trabajo, crear el presupuesto en PDF, enviarlo por WhatsApp o correo y guardar el histórico en el propio iPhone. Es una web estática sin backend.
 
+La documentación completa está en [`docs/presupuestos-varillero.html`](https://xabierldga.github.io/presupuestos-varillero/docs/presupuestos-varillero.html).
+
 ## Cambiar la fórmula de precio
 
 Todo está en **`js/formula.js`**, y la fórmula que hay ahora es **provisional**.

@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presupuestos para varillero</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+  :root {
+    --ground:        #f6f8f8;
+    --surface:       #ffffff;
+    --surface-sunk:  #eceff0;
+    --ink:           #15201f;
+    --ink-soft:      #4a5a58;
+    --ink-faint:     #7b8a88;
+    --rule:          #d8dfde;
+    --rule-soft:     #e7ecec;
+    --accent:        #0e6e63;
+    --accent-soft:   #d9ebe8;
+    --accent-ink:    #0a544c;
+    --ok:            #2c7a58;
+    --ok-soft:       #dcefe5;
+    --warn:          #a66410;
+    --warn-soft:     #f7e9d3;
+    --crit:          #a93b32;
+    --crit-soft:     #f7dedb;
+    --code-bg:       #eef2f2;
+    --shadow:        0 1px 2px rgba(21, 32, 31, .05), 0 8px 24px -16px rgba(21, 32, 31, .28);
+
+    --serif: "Source Serif 4", ui-serif, Georgia, serif;
+    --sans:  "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --mono:  "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:       #0e1414;
+      --surface:      #141d1c;
+      --surface-sunk: #101817;
+      --ink:          #e6ecea;
+      --ink-soft:     #a8b6b3;
+      --ink-faint:    #7d8b89;
+      --rule:         #27332f;
+      --rule-soft:    #1d2827;
+      --accent:       #5cc4b3;
+      --accent-soft:  #16302c;
+      --accent-ink:   #8fdccd;
+      --ok:           #62b98d;
+      --ok-soft:      #14291f;
+      --warn:         #d79a44;
+      --warn-soft:    #2d2314;
+      --crit:         #e2796d;
+      --crit-soft:    #2e1917;
+      --code-bg:      #101817;
+      --shadow:       0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:       #0e1414;
+    --surface:      #141d1c;
+    --surface-sunk: #101817;
+    --ink:          #e6ecea;
+    --ink-soft:     #a8b6b3;
+    --ink-faint:    #7d8b89;
+    --rule:         #27332f;
+    --rule-soft:    #1d2827;
+    --accent:       #5cc4b3;
+    --accent-soft:  #16302c;
+    --accent-ink:   #8fdccd;
+    --ok:           #62b98d;
+    --ok-soft:      #14291f;
+    --warn:         #d79a44;
+    --warn-soft:    #2d2314;
+    --crit:         #e2796d;
+    --crit-soft:    #2e1917;
+    --code-bg:      #101817;
+    --shadow:       0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+
+  @media (min-width: 1060px) {
+    .shell { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding-right: 40px; }
+  }
+
+  nav.toc { display: none; }
+
+  @media (min-width: 1060px) {
+    nav.toc {
+      display: block;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      padding: 48px 0 40px;
+      border-right: 1px solid var(--rule-soft);
+      margin-right: -32px;
+      padding-right: 24px;
+    }
+  }
+
+  .toc-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    counter-reset: toc;
+  }
+
+  .toc a {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    text-decoration: none;
+    display: block;
+    padding: 5px 8px 5px 0;
+    border-radius: 3px;
+  }
+
+  .toc a::before {
+    counter-increment: toc;
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-right: 8px;
+  }
+
+  .toc a:hover { color: var(--accent); }
+  .toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  header.doc {
+    padding: 56px 0 36px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(34px, 5.4vw, 54px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -.026em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    margin: 0;
+  }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule-soft);
+    margin: 36px 0 0;
+  }
+
+  .ficha > div {
+    background: var(--surface);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ficha dt {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .ficha dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  section { padding-top: 56px; scroll-margin-top: 20px; }
+
+  h2 {
+    font-family: var(--sans);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -.017em;
+    line-height: 1.2;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+
+  h2 .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--accent);
+    margin-right: 12px;
+    vertical-align: 3px;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.008em;
+    margin: 34px 0 10px;
+  }
+
+  .lede {
+    color: var(--ink-soft);
+    max-width: 68ch;
+    margin: 0 0 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  p { max-width: 68ch; margin: 0 0 16px; }
+  ul, ol { max-width: 66ch; padding-left: 20px; margin: 0 0 16px; }
+  li { margin-bottom: 7px; }
+  li::marker { color: var(--ink-faint); }
+
+  a { color: var(--accent-ink); text-underline-offset: 2px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: .85em;
+    background: var(--code-bg);
+    padding: .1em .34em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+
+  pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--accent);
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 0 0 20px;
+  }
+
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .tabla-wrap { overflow-x: auto; margin: 0 0 22px; border: 1px solid var(--rule-soft); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    background: var(--surface);
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+    background: var(--surface-sunk);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--ink); font-weight: 500; }
+  td code, th code { font-size: 12px; }
+  .num-col { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+  .flujo {
+    background: var(--surface);
+    border: 1px solid var(--rule-soft);
+    padding: 24px;
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
+
+  .carril {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    min-width: 900px;
+  }
+
+  .fase {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 14px;
+    border-left: 1px solid var(--rule-soft);
+  }
+
+  .fase:first-child { border-left: none; padding-left: 0; }
+
+  .fase-tit {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 8px;
+  }
+
+  .paso {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.35;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule-soft);
+    padding: 7px 9px;
+    color: var(--ink);
+  }
+
+  .paso.decision { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+  .paso.salida-ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+  .paso.salida-aviso { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+  .paso.salida-stop { background: var(--crit-soft); border-color: transparent; color: var(--crit); }
+
+  .hallazgo {
+    background: var(--surface);
+    border: 1px solid var(--rule-soft);
+    border-top: 3px solid var(--rule);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .hallazgo.grave { border-top-color: var(--crit); }
+  .hallazgo.medio { border-top-color: var(--warn); }
+  .hallazgo.info  { border-top-color: var(--accent); }
+
+  .hallazgo h3 { margin-top: 0; margin-bottom: 4px; }
+  .hallazgo p:last-child { margin-bottom: 0; }
+  .hallazgo pre { margin-top: 14px; }
+
+  .sev {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    margin-bottom: 12px;
+  }
+
+  .sev.grave { background: var(--crit-soft); color: var(--crit); }
+  .sev.medio { background: var(--warn-soft); color: var(--warn); }
+  .sev.info  { background: var(--accent-soft); color: var(--accent-ink); }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .pill.ok   { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.crit { background: var(--crit-soft); color: var(--crit); }
+  .pill.flat { background: var(--surface-sunk); color: var(--ink-soft); }
+
+  .nota {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 18px;
+    margin: 0 0 22px;
+    max-width: 68ch;
+  }
+
+  .nota p { margin: 0; font-size: 15.5px; color: var(--accent-ink); }
+  .nota p + p { margin-top: 10px; }
+
+  .aviso {
+    border-left: 3px solid var(--crit);
+    background: var(--crit-soft);
+    padding: 14px 18px;
+    margin: 0 0 22px;
+    max-width: 68ch;
+  }
+
+  .aviso p { margin: 0; font-size: 15.5px; color: var(--crit); }
+
+  footer.doc {
+    margin-top: 72px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <nav class="toc" aria-label="Índice">
+    <div class="toc-label">Contenido</div>
+    <ol>
+      <li><a href="#que-hace">Qué hace</a></li>
+      <li><a href="#uso">El uso, paso a paso</a></li>
+      <li><a href="#formula">La fórmula de precio</a></li>
+      <li><a href="#arquitectura">Cómo está montado</a></li>
+      <li><a href="#modelo-datos">Modelo de datos</a></li>
+      <li><a href="#pdf">El PDF</a></li>
+      <li><a href="#enviar">Enviar por WhatsApp y correo</a></li>
+      <li><a href="#copias">Copias de seguridad</a></li>
+      <li><a href="#instalar">Instalar en el iPhone</a></li>
+      <li><a href="#despliegue">Despliegue y publicar cambios</a></li>
+      <li><a href="#aspecto">Aspecto visual</a></li>
+      <li><a href="#pruebas">Pruebas realizadas</a></li>
+      <li><a href="#hallazgos">Hallazgos y decisiones de diseño</a></li>
+      <li><a href="#limites">Límites y pendiente</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <header class="doc">
+      <div class="eyebrow">Documentación técnica y funcional · actualizada el 15 de diciembre de 2026</div>
+      <h1>Presupuestos para varillero</h1>
+      <p class="standfirst">
+        Una web que se instala en el iPhone como una app. Calcula el precio de un trabajo, crea el
+        presupuesto en PDF, lo manda por WhatsApp o por correo y guarda el histórico en el propio
+        móvil. No tiene servidor ni coste.
+      </p>
+
+      <dl class="ficha">
+        <div>
+          <dt>Estado</dt>
+          <dd><span class="pill warn">Prototipo</span><br><span style="color:var(--ink-faint)">fórmula de precio provisional</span></dd>
+        </div>
+        <div>
+          <dt>Dirección</dt>
+          <dd><a href="https://xabierldga.github.io/presupuestos-varillero/">xabierldga.github.io/<br>presupuestos-varillero</a></dd>
+        </div>
+        <div>
+          <dt>Pila</dt>
+          <dd>HTML, CSS y JS sin compilar<br><span style="color:var(--ink-faint)">jsPDF 4.2.1 incluido en <code>vendor/</code></span></dd>
+        </div>
+        <div>
+          <dt>Datos</dt>
+          <dd>IndexedDB en el iPhone<br><span style="color:var(--ink-faint)">más copia manual en JSON</span></dd>
+        </div>
+        <div>
+          <dt>Cobertura</dt>
+          <dd>15 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- ============================================ -->
+    <section id="que-hace">
+      <h2><span class="num">01</span>Qué hace</h2>
+      <p class="lede">
+        Sustituye la libreta y la calculadora. Con los datos del trabajo saca el precio, y con un
+        toque genera el presupuesto y lo envía al cliente.
+      </p>
+
+      <p>Cubre las cuatro necesidades de partida:</p>
+      <ul>
+        <li><strong>Calcular el precio</strong> a partir del número de golpes, el diámetro y el desplazamiento. Además se pueden añadir líneas a mano para material o extras.</li>
+        <li><strong>Generar el presupuesto</strong> en PDF, con sus datos y su logo, los del cliente, un número correlativo, la fecha, la validez, las líneas, la base, el IVA, el total y las condiciones.</li>
+        <li><strong>Mandarlo al cliente</strong> desde el menú de compartir del iPhone, con el PDF adjunto, por WhatsApp, Mail o cualquier otra app.</li>
+        <li><strong>Guardarse una copia</strong> de cada presupuesto en un histórico donde se puede buscar, reabrir, editar, duplicar y reenviar.</li>
+      </ul>
+
+      <div class="nota">
+        <p>
+          Es una <strong>PWA</strong> y no una app de la App Store: una web estática que Safari
+          instala en la pantalla de inicio. Así nos ahorramos los 99 $ al año de la cuenta de
+          desarrollador y la revisión de Apple. A cambio dependemos de lo que Safari permite a las
+          PWA (ver <a href="#enviar">§07</a> y <a href="#instalar">§09</a>).
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="uso">
+      <h2><span class="num">02</span>El uso, paso a paso</h2>
+      <p class="lede">
+        Tres pestañas abajo, al alcance del pulgar: Calcular, Presupuestos y Ajustes. Un
+        presupuesto pasa por cuatro momentos.
+      </p>
+
+      <div class="flujo">
+        <div class="carril">
+          <div class="fase">
+            <div class="fase-tit">1 · Calcular</div>
+            <div class="paso">Golpes, diámetro, km</div>
+            <div class="paso">Otras líneas a mano</div>
+            <div class="paso">Datos del cliente</div>
+            <div class="paso decision">Total en vivo abajo</div>
+          </div>
+          <div class="fase">
+            <div class="fase-tit">2 · Crear</div>
+            <div class="paso">Número correlativo<br>del año (2026-0001)</div>
+            <div class="paso">Se guarda en el iPhone</div>
+            <div class="paso salida-aviso">sin líneas → botón<br>desactivado</div>
+          </div>
+          <div class="fase">
+            <div class="fase-tit">3 · Enviar</div>
+            <div class="paso">PDF generado al momento</div>
+            <div class="paso salida-ok">Menú compartir:<br>WhatsApp, Mail…</div>
+          </div>
+          <div class="fase">
+            <div class="fase-tit">4 · Histórico</div>
+            <div class="paso">Buscar por cliente,<br>número o trabajo</div>
+            <div class="paso">Editar, duplicar,<br>reenviar, borrar</div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        <strong>Calcular</strong> recalcula con cada tecla: el desglose aparece al final del
+        formulario y el total con IVA queda fijo en una barra encima de las pestañas, junto al
+        botón <em>Crear presupuesto</em>. Lo escrito se guarda como borrador (en
+        <code>localStorage</code>), así que si iOS cierra la app a medias no se pierde nada.
+      </p>
+      <p>
+        Desde el detalle de un presupuesto se puede <strong>Editar</strong>, que conserva el
+        número, la fecha y los precios con los que se hizo, o <strong>Duplicar</strong>, que lo
+        carga como uno nuevo con los precios actuales y le da número nuevo al crearlo.
+      </p>
+      <p>
+        <strong>Ajustes</strong> guarda solo, sin botón, sus datos para la cabecera del PDF (nombre,
+        NIF, dirección, teléfono, correo y logo), el IVA, los días de validez, las condiciones de
+        pago, los <strong>precios unitarios</strong> de la fórmula y la copia de seguridad.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="formula">
+      <h2><span class="num">03</span>La fórmula de precio</h2>
+      <p class="lede">
+        Toda la fórmula está en <code>js/formula.js</code>. Es lo único de la app que depende del
+        oficio, y la de ahora está inventada.
+      </p>
+
+      <div class="aviso">
+        <p>
+          <strong>La fórmula actual es provisional.</strong> Sirvió para montar la app sin saber
+          todavía cómo calcula él sus trabajos. Antes de usarla con clientes hay que sustituirla
+          por la real, idealmente sacada de un presupuesto suyo hecho a mano.
+        </p>
+      </div>
+
+      <p>El fichero exporta tres cosas, y el resto de la app se adapta a ellas:</p>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Pieza</th><th>Qué es</th><th>Dónde se nota</th></tr></thead>
+          <tbody>
+            <tr><td><code>CAMPOS</code></td><td>Los datos del trabajo: id, etiqueta, unidad y tipo (<code>entero</code> o <code>decimal</code>, los dos con teclado numérico)</td><td>El bloque <em>Trabajo</em> de Calcular se genera a partir de aquí</td></tr>
+            <tr><td><code>TARIFAS</code></td><td>Los precios unitarios, con su valor por defecto</td><td>El bloque <em>Precios</em> de Ajustes, editable sin tocar código</td></tr>
+            <tr><td><code>calcular(valores, tarifas)</code></td><td>Función pura que devuelve <code>{ lineas, avisos }</code>, con líneas sin IVA y redondeadas a céntimos</td><td>Desglose, total, PDF e histórico</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>La fórmula provisional:</p>
+      <pre><code>precio por golpe = precioGolpe × diámetro ÷ diametroReferencia
+golpes           = nº golpes × precio por golpe
+desplazamiento   = km × precioKm
+si la suma &lt; importeMinimo → línea «Ajuste a importe mínimo» hasta llegar a él</code></pre>
+
+      <p>
+        El IVA, los totales, la numeración y las fechas <strong>no</strong> forman parte de la
+        fórmula: están en <code>js/presupuesto.js</code> y no cambian cuando cambie ella.
+      </p>
+
+      <h3>Cómo cambiarla</h3>
+      <ol>
+        <li>Reescribe <code>CAMPOS</code>, <code>TARIFAS</code> y <code>calcular</code> en <code>js/formula.js</code>.</li>
+        <li>Sustituye los casos de <code>tests/formula.test.js</code> por uno real (datos de un trabajo suyo y el importe que cobró) y ejecuta <code>npm test</code>.</li>
+        <li>Sube <code>VERSION_FORMULA</code>. Queda guardada en cada presupuesto, así que se puede saber con qué fórmula se hizo cada uno.</li>
+        <li>Publica (<a href="#despliegue">§10</a>) subiendo también <code>VERSION</code> en <code>sw.js</code>.</li>
+      </ol>
+
+      <h3>Lo que falta saber</h3>
+      <ul>
+        <li>Qué es exactamente un «golpe» en su oficio.</li>
+        <li>Si cobra por golpe, por metro, por kilo o por pieza, y cómo influye el diámetro: proporcional o por tramos (8, 10, 12, 16 mm…).</li>
+        <li>Si hay desplazamiento, mínimos o recargos (urgencia, altura, festivos…).</li>
+      </ul>
+      <p>
+        Una hipótesis por confirmar: si «varillero» es el que trabaja la varilla de acero de la
+        construcción (ferralla), lo habitual es cobrar por kilo según el diámetro (kg/m ≈ d²/162)
+        y aparte por cada doblez, y entonces el «golpe» sería ese doblez.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="arquitectura">
+      <h2><span class="num">04</span>Cómo está montado</h2>
+      <p class="lede">
+        Módulos ES nativos, sin compilar y sin dependencias de npm en producción. El navegador
+        carga los ficheros tal cual.
+      </p>
+
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Fichero</th><th>Responsabilidad</th></tr></thead>
+          <tbody>
+            <tr><td><code>js/formula.js</code></td><td>Fórmula de precio: campos, tarifas y cálculo de líneas. Lo único que depende del oficio.</td></tr>
+            <tr><td><code>js/presupuesto.js</code></td><td>Redondeo a céntimos, IVA y totales, número correlativo, fechas, formatos en euros y nombre del fichero PDF. No depende del DOM, así que se prueba en Node.</td></tr>
+            <tr><td><code>js/app.js</code></td><td>Pantallas, formularios, navegación por <code>#/ruta</code>, borrador y ajustes.</td></tr>
+            <tr><td><code>js/db.js</code></td><td>IndexedDB: presupuestos, ajustes y contador de numeración.</td></tr>
+            <tr><td><code>js/pdf.js</code></td><td>Maqueta el PDF con jsPDF. Es síncrono a propósito (<a href="#enviar">§07</a>).</td></tr>
+            <tr><td><code>js/compartir.js</code></td><td>Web Share API con ficheros, con descarga como alternativa.</td></tr>
+            <tr><td><code>js/copia.js</code></td><td>Exportar e importar la copia JSON.</td></tr>
+            <tr><td><code>sw.js</code></td><td>Service worker: guarda la app en caché para que abra sin cobertura.</td></tr>
+            <tr><td><code>manifest.webmanifest</code>, <code>icons/</code></td><td>Nombre, colores e iconos de la app instalada (con <code>apple-touch-icon</code> de 180 px para iOS).</td></tr>
+            <tr><td><code>vendor/jspdf.umd.min.js</code></td><td>jsPDF 4.2.1 (MIT), servido desde el propio sitio para que funcione sin conexión.</td></tr>
+            <tr><td><code>tests/</code></td><td>Tests de <code>node:test</code> de la fórmula y de los totales.</td></tr>
+            <tr><td><code>tools/servidor.mjs</code></td><td>Servidor estático mínimo para probar en local (<code>npm start</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="modelo-datos">
+      <h2><span class="num">05</span>Modelo de datos</h2>
+      <p class="lede">
+        Una base IndexedDB, <code>presupuestos-varillero</code>, con dos almacenes. Los ajustes van
+        juntos en un almacén clave-valor.
+      </p>
+
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Almacén / clave</th><th>Contenido</th></tr></thead>
+          <tbody>
+            <tr><td><code>presupuestos</code></td><td>Un registro por presupuesto, con clave <code>id</code> (UUID) e índice por <code>creado</code>.</td></tr>
+            <tr><td><code>ajustes / empresa</code></td><td>Sus datos, el logo (JPEG en dataURL), el IVA, los días de validez y las condiciones.</td></tr>
+            <tr><td><code>ajustes / tarifas</code></td><td>Los valores de <code>TARIFAS</code>, con la forma id → número.</td></tr>
+            <tr><td><code>ajustes / contador</code></td><td>Último número usado por año: <code>{ "2026": 7 }</code>.</td></tr>
+            <tr><td><code>ajustes / ultimaCopia</code></td><td>Fecha de la última exportación, para el aviso de copia pendiente.</td></tr>
+            <tr><td><code>localStorage / borrador</code></td><td>Lo que hay escrito en Calcular y sin crear todavía.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Un presupuesto guardado</h3>
+      <pre><code>{
+  id, numero: "2026-0001", fecha: "2026-12-15", validoHasta: "2027-01-14",
+  creado, modificado,                       // ISO
+  cliente: { nombre, telefono, email, nif, direccion }, obra,
+  trabajo: { golpes, diametro, km },        // lo tecleado, para editar/duplicar
+  lineasExtra: [{ concepto, cantidad, precio }],
+  lineas: [{ concepto, cantidad, unidad, precio, importe }],
+  ivaPct, base, iva, total,
+  condiciones, empresa,                     // foto de los ajustes del día (sin logo)
+  formula: "provisional-1", tarifas         // con qué se calculó
+}</code></pre>
+
+      <p>
+        El presupuesto guarda una <strong>foto</strong> de sus datos, las condiciones y los
+        precios del día en que se creó. Si después cambia el NIF o una tarifa en Ajustes, los
+        presupuestos antiguos no cambian. La excepción es el logo: no se copia en cada uno para no
+        hinchar el histórico, y el PDF usa siempre el logo actual.
+      </p>
+      <p>
+        <strong>Numeración:</strong> <code>AAAA-NNNN</code> y vuelve a empezar en 1 cada año. El
+        número se reserva en la misma transacción en la que se lee el contador, así que no se
+        repite. Si se borra un presupuesto, su número no se vuelve a usar.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="pdf">
+      <h2><span class="num">06</span>El PDF</h2>
+      <p class="lede">
+        Se genera en el propio iPhone con jsPDF, en A4 y con la fuente Helvetica de serie, que
+        admite acentos, ñ y €.
+      </p>
+      <ul>
+        <li><strong>Cabecera:</strong> logo y sus datos a la izquierda, y a la derecha «Presupuesto», el número, la fecha y la fecha de validez. Debajo, una franja amarilla.</li>
+        <li><strong>Cliente</strong> y la descripción del trabajo.</li>
+        <li><strong>Tabla</strong> con concepto, cantidad, precio e importe. Los conceptos largos se parten en varias líneas, y si la tabla no cabe sigue en otra página repitiendo la cabecera.</li>
+        <li><strong>Totales:</strong> base imponible, IVA con su porcentaje y total.</li>
+        <li><strong>Condiciones</strong> y, en el pie, el número de presupuesto y de página.</li>
+      </ul>
+      <p>
+        El fichero se llama <code>Presupuesto-2026-0001-Nombre-Cliente.pdf</code>, sin acentos ni
+        símbolos, para que llegue bien a cualquier app.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="enviar">
+      <h2><span class="num">07</span>Enviar por WhatsApp y correo</h2>
+      <p class="lede">
+        <code>navigator.share({ files: [pdf] })</code> abre el menú de compartir del iPhone con el
+        PDF adjunto. Desde ahí se elige WhatsApp, Mail, Mensajes o Archivos.
+      </p>
+      <p>
+        Los enlaces <code>wa.me</code> y <code>mailto:</code> no sirven porque no pueden adjuntar
+        ficheros. Donde no hay Web Share con ficheros, como en muchos navegadores de ordenador, el
+        PDF se descarga.
+      </p>
+
+      <div class="hallazgo medio">
+        <span class="sev medio">Particularidad de iOS</span>
+        <h3>El share tiene que salir en el mismo toque</h3>
+        <p>
+          Safari solo deja llamar a <code>navigator.share()</code> justo después de un gesto del
+          usuario. Si entre el toque y la llamada hay un <code>await</code> (leer de IndexedDB,
+          generar algo asíncrono…), la llamada falla. Por eso el PDF se genera de forma
+          <strong>síncrona</strong> con el presupuesto que ya está en memoria, y la copia de
+          seguridad se prepara de antemano al entrar en Ajustes.
+        </p>
+      </div>
+      <div class="hallazgo medio">
+        <span class="sev medio">Particularidad de iOS</span>
+        <h3>Solo el fichero, sin texto</h3>
+        <p>
+          Si se comparte el PDF junto con <code>text</code> o <code>title</code>, WhatsApp a veces
+          envía solo el texto y descarta el adjunto. Se comparte únicamente el fichero.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="copias">
+      <h2><span class="num">08</span>Copias de seguridad</h2>
+      <p class="lede">
+        Todo vive en el iPhone. Si lo pierde o borra la app, pierde el histórico, y eso se cubre
+        en dos fases.
+      </p>
+      <p>
+        <strong>Fase 1 (hecha).</strong> En Ajustes, <em>Exportar copia</em> genera
+        <code>copia-presupuestos-AAAA-MM-DD.json</code> con todos los presupuestos, sus datos,
+        los precios y el contador, y lo pasa al menú de compartir para mandárselo por correo o
+        guardarlo en Archivos. <em>Importar copia</em> añade los presupuestos de la copia (si
+        alguno ya existe con el mismo id, lo sustituye), restaura los ajustes y se queda con el
+        contador más alto para no repetir números.
+      </p>
+      <p>
+        Si hay presupuestos de hace más de una semana sin copia, la pestaña Presupuestos lo avisa
+        con un enlace a Ajustes. Al crear el primer presupuesto, además, la app pide a Safari
+        almacenamiento persistente (<code>navigator.storage.persist()</code>).
+      </p>
+      <p>
+        <strong>Fase 2 (solo si la usa de verdad).</strong> Enviar cada presupuesto también a una
+        Google Sheet suya mediante un Apps Script publicado como web app (<code>doPost</code>), y
+        guardar el PDF en su Google Drive. Es gratis con cualquier cuenta de Gmail y le permite
+        consultarlo desde el ordenador. Falta saber si tiene cuenta de Google.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="instalar">
+      <h2><span class="num">09</span>Instalar en el iPhone</h2>
+      <ol>
+        <li>Abrir la dirección en <strong>Safari</strong>.</li>
+        <li>Tocar <strong>Compartir</strong> y después <strong>Añadir a pantalla de inicio</strong>.</li>
+        <li>Abrirla siempre desde el icono, que la muestra a pantalla completa como una app.</li>
+      </ol>
+      <div class="aviso">
+        <p>
+          En iOS, Safari y la app instalada tienen <strong>almacenamientos separados</strong>: lo
+          que se guarde usándola en Safari no aparece en la app del icono. Por eso, si se abre
+          desde Safari en un iPhone, Calcular muestra un aviso para instalarla.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="despliegue">
+      <h2><span class="num">10</span>Despliegue y publicar cambios</h2>
+      <p class="lede">
+        GitHub Pages sirve el repositorio tal cual desde la rama <code>main</code>. Cada
+        <code>git push</code> publica en un par de minutos.
+      </p>
+      <p>
+        Repositorio: <a href="https://github.com/XabierLDGA/presupuestos-varillero"><code>XabierLDGA/presupuestos-varillero</code></a>.
+        Es <strong>público</strong> porque GitHub Pages gratis lo exige. Por eso
+        <code>CONTEXTO.md</code> está en <code>.gitignore</code> y el código no lleva datos
+        personales. El <code>.nojekyll</code> hace que Pages sirva los ficheros sin procesarlos.
+      </p>
+
+      <div class="hallazgo grave">
+        <span class="sev grave">Imprescindible</span>
+        <h3>Subir <code>VERSION</code> en <code>sw.js</code> en cada publicación</h3>
+        <p>
+          El service worker sirve primero la caché para que la app abra sin cobertura. Si no
+          cambia <code>VERSION</code>, el iPhone no se entera de que hay ficheros nuevos y sigue
+          con la versión anterior. Al subirla, el service worker nuevo descarga todo, borra la
+          caché vieja y toma el control. El cambio se ve al volver a abrir la app.
+        </p>
+      </div>
+
+      <h3>Probar en local</h3>
+      <pre><code>npm test     # tests de la fórmula y los totales (Node 22+)
+npm start    # http://localhost:8080</code></pre>
+      <p>
+        Si se añade un fichero nuevo a la app, hay que incluirlo también en la lista
+        <code>FICHEROS</code> de <code>sw.js</code>, o no estará disponible sin conexión.
+      </p>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="aspecto">
+      <h2><span class="num">11</span>Aspecto visual</h2>
+      <p class="lede">
+        Una herramienta de obra pensada para el pulgar. Fondo gris acero, tinta grafito y el
+        amarillo de seguridad solo para lo importante: el total y el botón principal.
+      </p>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><code>--fondo</code></td><td>#E6E9EC</td><td>Fondo de la app</td></tr>
+            <tr><td><code>--tinta</code></td><td>#1B232B</td><td>Texto, cabecera, barra del total y pestañas</td></tr>
+            <tr><td><code>--acento</code></td><td>#F5B800</td><td>Botón principal, pestaña activa, foco y franja del PDF</td></tr>
+            <tr><td><code>--peligro</code></td><td>#B3261E</td><td>Borrar</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Tipografía del sistema (SF Pro en el iPhone), sin fuentes externas, para que funcione sin conexión. Cifras tabulares en los importes.</li>
+        <li>Campos de 52 px de alto y letra de al menos 16 px, para que iOS no haga zoom al enfocar.</li>
+        <li>Teclado numérico con <code>inputmode="decimal"</code> o <code>numeric</code> en vez de <code>type="number"</code>, que en iOS en español da problemas con la coma decimal.</li>
+        <li>Márgenes con <code>env(safe-area-inset-*)</code> para la isla dinámica y la barra de inicio.</li>
+        <li>Icono: una varilla corrugada amarilla sobre grafito.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="pruebas">
+      <h2><span class="num">12</span>Pruebas realizadas</h2>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td>15 tests unitarios (<code>npm test</code>): fórmula, mínimo, redondeo (1,005 → 1,01), IVA, numeración, fechas y nombre del fichero</td><td><span class="pill ok">Pasan</span></td></tr>
+            <tr><td>PDF de 27 líneas generado en Node y renderizado: acentos, ñ, €, salto de página con cabecera repetida y pie numerado</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone: rellenar, crear, detalle, PDF en el navegador, lista y ajustes</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>El mismo recorrido contra la web publicada en GitHub Pages, con el service worker activo</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>Safari de iOS real: instalación, menú de compartir con PDF hacia WhatsApp y Mail, y uso sin conexión</td><td><span class="pill warn">Pendiente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="hallazgos">
+      <h2><span class="num">13</span>Hallazgos y decisiones de diseño</h2>
+
+      <div class="hallazgo grave">
+        <span class="sev grave">Error corregido el 15/12/2026</span>
+        <h3>Leer una clave que no existe devolvía la petición en vez de <code>undefined</code></h3>
+        <p>
+          El envoltorio de IndexedDB resolvía con <code>res?.result ?? res</code>: cuando la clave
+          no existía, <code>result</code> era <code>undefined</code> y devolvía el propio
+          <code>IDBRequest</code>. Se notó en Ajustes («Última copia» intentaba trocear un objeto).
+          Ahora devuelve <code>result</code> siempre que exista la propiedad, aunque valga
+          <code>undefined</code>.
+        </p>
+      </div>
+
+      <div class="hallazgo info">
+        <span class="sev info">Decisión</span>
+        <h3>El logo se guarda como JPEG con fondo blanco</h3>
+        <p>
+          Al elegirlo se reduce a 800 px como máximo y se pasa a JPEG. Así pesa poco en IndexedDB y
+          en la copia, y jsPDF lo incrusta sin tener que decodificar PNG. Los logos con
+          transparencia quedan sobre blanco, que es el fondo del PDF.
+        </p>
+      </div>
+
+      <div class="hallazgo info">
+        <span class="sev info">Decisión</span>
+        <h3>Editar respeta los precios de entonces y duplicar usa los de ahora</h3>
+        <p>
+          Al editar se recalcula con las tarifas y el IVA guardados en el presupuesto, para que
+          corregir una errata no cambie el precio que ya se dio al cliente. Duplicar sirve para un
+          trabajo nuevo parecido, así que usa los precios vigentes.
+        </p>
+      </div>
+
+      <div class="hallazgo info">
+        <span class="sev info">Decisión</span>
+        <h3>Redondeo a céntimos por línea</h3>
+        <p>
+          Cada línea se redondea por separado y la base es la suma de las líneas ya redondeadas. Así
+          el PDF siempre cuadra a la vista. El redondeo pasa por <code>toPrecision(12)</code> para
+          evitar el clásico 1,005 → 1,00 de la coma flotante.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <section id="limites">
+      <h2><span class="num">14</span>Límites y pendiente</h2>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Pendiente</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td>Fórmula de precio real</td><td>Bloqueante para usarla con clientes (<a href="#formula">§03</a>).</td></tr>
+            <tr><td>Datos fiscales, logo, IVA, validez y condiciones reales</td><td>Los puede rellenar él en Ajustes. Conviene ajustar los valores por defecto.</td></tr>
+            <tr><td>Probar en un iPhone real</td><td>Sobre todo el menú de compartir con el PDF hacia WhatsApp y Mail.</td></tr>
+            <tr><td>Fase 2: Google Sheet y Drive</td><td>Solo si la usa. Falta saber si tiene cuenta de Google.</td></tr>
+            <tr><td>Previsualizar el PDF antes de enviarlo</td><td>Hoy se ve en el propio menú de compartir de iOS.</td></tr>
+            <tr><td>Estados del presupuesto (aceptado, rechazado…)</td><td>No están. Se añadirían si los pide.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        La numeración depende del contador de cada iPhone. Si se usara en dos móviles a la vez,
+        los números se podrían repetir. Para un solo usuario no es un problema.
+      </p>
+    </section>
+
+    <footer class="doc">
+      Presupuestos para varillero · Documentación actualizada el 15 de diciembre de 2026 ·
+      PWA estática en GitHub Pages · PDF con jsPDF · datos en IndexedDB
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

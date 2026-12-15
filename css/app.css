@@ -287,18 +287,19 @@ select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px 
 .coche svg { display: block; width: 100%; height: auto; overflow: visible; }
 .coche .decorado { fill: #D3D8DD; }
 .coche .decorado.cristal { fill: #B8C4CF; }
-.coche .pieza rect { fill: #F3F5F6; stroke: #8E979F; stroke-width: 1.5; transition: fill .12s; }
+.coche .decorado.rueda { fill: #56616B; }
+.coche .pieza path { fill: #F3F5F6; stroke: #8E979F; stroke-width: 1.5; stroke-linejoin: round; transition: fill .12s; }
 .coche [role="button"] { cursor: pointer; outline: none; }
-.coche .pieza.danada rect { fill: var(--acento); stroke: var(--tinta); }
-.coche .pieza.sel rect { stroke: var(--tinta); stroke-width: 4; }
-.coche .pieza:focus-visible rect { stroke: var(--tinta); stroke-width: 4; stroke-dasharray: 6 4; }
+.coche .pieza.danada path { fill: var(--acento); stroke: var(--tinta); }
+.coche .pieza.sel path { stroke: var(--tinta); stroke-width: 4; }
+.coche .pieza:focus-visible path { stroke: var(--tinta); stroke-width: 4; stroke-dasharray: 6 4; }
 .coche text { text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: var(--tinta); }
 .coche .num { font-size: 15px; font-weight: 800; }
 .coche .num.estrecha { font-size: 9.5px; }
 .coche.pequeno { max-width: 190px; }
-.coche .precio { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coche .precio { font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .coche .lado { font-size: 15px; font-weight: 800; fill: var(--peligro); }
-@media (prefers-reduced-motion: reduce) { .coche .pieza rect { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .coche .pieza path { transition: none; } }
 
 .editor-pieza {
   margin-top: 10px; padding: 10px 12px 6px;

@@ -2,38 +2,75 @@
 // plantilla en papel: izquierda (I) a la izquierda y derecha (D) a la
 // derecha, con el frente arriba. La misma geometría sirve para la app (SVG)
 // y para el PDF (pdf.js), así los dos dibujos son iguales.
+//
+// Las formas son trazados con solo M, L, C y Z en coordenadas absolutas
+// («x,y»), para poder pasarlas tal cual a SVG y convertirlas a jsPDF.
 
-export const LIENZO = { ancho: 240, alto: 374 };
+export const LIENZO = { ancho: 260, alto: 404 };
 
-/** Piezas que se pueden tocar. x, y, ancho (w), alto (h) y radio (r) en unidades del lienzo. */
+/** Refleja un trazado de izquierda a derecha. */
+const espejo = (d) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${LIENZO.ancho - Number(x)},${y}`);
+
+// Lateral izquierdo abierto (perfil del coche con el frente arriba); el derecho
+// es su reflejo. Bajos y ruedas en el borde exterior (x≈6); cintura en x=44;
+// por encima, las ventanillas hasta el techo (x≈60).
+const IZQUIERDA = [
+  { id: '5', d: 'M 44,118 L 44,52 C 44,40 38,32 28,30 L 14,31 C 9,32 6,37 6,43 L 6,50 C 23,52 23,90 6,92 L 6,118 Z', lx: 33, ly: 78 },
+  { id: '6', d: 'M 44,122 L 44,210 L 6,210 L 6,128 C 6,124 8,122 12,122 Z', lx: 25, ly: 166 },
+  { id: '7', d: 'M 44,214 L 44,290 L 16,292 C 10,292 6,289 6,284 L 6,214 Z', lx: 25, ly: 252 },
+  { id: '8', d: 'M 44,296 L 44,358 C 44,367 37,373 27,374 L 14,373 C 9,372 6,368 6,362 L 6,346 C 23,344 23,302 6,300 L 6,296 Z', lx: 34, ly: 325 },
+  { id: 'MI', d: 'M 84,126 L 98,162 L 98,260 L 84,296 C 80,262 80,160 84,126 Z', lx: 91, ly: 211, estrecha: true },
+];
+const PAREJA = { 5: '1', 6: '2', 7: '3', 8: '4', MI: 'MD' };
+
+/** Piezas que se pueden tocar, con el punto donde va su número (lx, ly). */
 export const GEOMETRIA = [
-  { id: '0', x: 64, y: 22, w: 112, h: 80, r: 16 },
-  { id: '10', x: 86, y: 136, w: 68, h: 108, r: 10 },
-  { id: '9', x: 64, y: 274, w: 112, h: 78, r: 16 },
-  { id: 'MI', x: 62, y: 136, w: 20, h: 108, r: 8 },
-  { id: 'MD', x: 158, y: 136, w: 20, h: 108, r: 8 },
-  { id: '5', x: 6, y: 30, w: 46, h: 66, r: 12 },
-  { id: '6', x: 6, y: 102, w: 46, h: 78, r: 8 },
-  { id: '7', x: 6, y: 186, w: 46, h: 78, r: 8 },
-  { id: '8', x: 6, y: 270, w: 46, h: 70, r: 12 },
-  { id: '1', x: 188, y: 30, w: 46, h: 66, r: 12 },
-  { id: '2', x: 188, y: 102, w: 46, h: 78, r: 8 },
-  { id: '3', x: 188, y: 186, w: 46, h: 78, r: 8 },
-  { id: '4', x: 188, y: 270, w: 46, h: 70, r: 12 },
+  { id: '0', d: 'M 90,46 C 92,34 110,27 130,27 C 150,27 168,34 170,46 L 176,118 C 160,114 100,114 84,118 Z', lx: 130, ly: 74 },
+  { id: '10', d: 'M 104,162 C 120,159 140,159 156,162 L 156,260 C 140,263 120,263 104,260 Z', lx: 130, ly: 211 },
+  { id: '9', d: 'M 84,302 C 100,306 160,306 176,302 L 172,352 C 170,362 152,366 130,366 C 108,366 90,362 88,352 Z', lx: 130, ly: 332 },
+  ...IZQUIERDA,
+  ...IZQUIERDA.map((p) => ({ ...p, id: PAREJA[p.id], d: espejo(p.d), lx: LIENZO.ancho - p.lx })),
 ];
 
-/** Lo que no se toca: paragolpes y cristales. */
+const DECORADO_IZQ = [
+  { d: 'M 6,55 C 20,57 20,85 6,87 Z', tipo: 'rueda' },
+  { d: 'M 6,305 C 20,307 20,339 6,341 Z', tipo: 'rueda' },
+  { d: 'M 48,126 L 48,208 L 60,208 L 60,152 C 60,141 56,131 48,126 Z', tipo: 'cristal' },  // ventanilla delantera
+  { d: 'M 48,214 L 60,214 L 60,268 C 60,279 56,287 48,290 Z', tipo: 'cristal' },             // ventanilla trasera
+  { d: 'M 84,130 L 72,126 C 67,126 66,137 71,138 L 84,138 Z' },                               // retrovisor
+];
+
+/** Lo que no se toca: paragolpes, cristales, retrovisores y ruedas. */
 export const DECORADO = [
-  { x: 72, y: 6, w: 96, h: 12, r: 6 },
-  { x: 72, y: 356, w: 96, h: 12, r: 6 },
-  { x: 74, y: 106, w: 92, h: 26, r: 8, cristal: true },
-  { x: 74, y: 248, w: 92, h: 22, r: 8, cristal: true },
+  { d: 'M 84,44 C 84,26 104,16 130,16 C 156,16 176,26 176,44 L 170,44 C 168,32 150,25 130,25 C 110,25 92,32 90,44 Z' },
+  { d: 'M 88,356 C 90,366 108,370 130,370 C 152,370 170,366 172,356 L 178,358 C 178,374 156,384 130,384 C 104,384 82,374 82,358 Z' },
+  { d: 'M 86,122 C 102,118 158,118 174,122 L 160,158 C 146,155 114,155 100,158 Z', tipo: 'cristal' },
+  { d: 'M 100,264 C 114,267 146,267 160,264 L 174,298 C 158,302 102,302 86,298 Z', tipo: 'cristal' },
+  ...DECORADO_IZQ,
+  ...DECORADO_IZQ.map((x) => ({ ...x, d: espejo(x.d) })),
 ];
 
 export const LADOS = [
-  { texto: 'I', x: 29, y: 15 },
-  { texto: 'D', x: 211, y: 15 },
+  { texto: 'I', x: 28, y: 14 },
+  { texto: 'D', x: 232, y: 14 },
 ];
+
+/** Trazado → segmentos [{c:'M'|'L'|'C'|'Z', p:[…]}]. */
+export function trazos(d) {
+  const t = d.match(/[MLCZ]|-?\d+(?:\.\d+)?/g);
+  const out = [];
+  let cmd;
+  for (let i = 0; i < t.length;) {
+    if (/[MLCZ]/.test(t[i])) {
+      cmd = t[i++];
+      if (cmd === 'Z') { out.push({ c: 'Z', p: [] }); continue; }
+    }
+    const n = cmd === 'C' ? 6 : 2;
+    out.push({ c: cmd, p: t.slice(i, i + n).map(Number) });
+    i += n;
+  }
+  return out;
+}
 
 const precioCorto = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
 
@@ -46,23 +83,20 @@ const precioCorto = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, u
  * @param {(id:string)=>string} [o.nombre]      nombre de la pieza, para lectores de pantalla
  */
 export function svgCoche({ precios = {}, seleccionada = null, interactivo = true, nombre = (id) => id } = {}) {
-  const r = (g) => `x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="${g.r}"`;
-  const decorado = DECORADO.map((d) => `<rect class="decorado${d.cristal ? ' cristal' : ''}" ${r(d)}/>`).join('');
+  const decorado = DECORADO.map((x) => `<path class="decorado${x.tipo ? ' ' + x.tipo : ''}" d="${x.d}"/>`).join('');
   const piezas = GEOMETRIA.map((g) => {
     const precio = precios[g.id];
     const danada = precio != null;
-    const conPrecio = danada && g.w >= 40;
-    const cx = g.x + g.w / 2;
-    const cy = g.y + g.h / 2;
+    const conPrecio = danada && !g.estrecha;
     const clase = ['pieza', danada && 'danada', g.id === seleccionada && 'sel'].filter(Boolean).join(' ');
     const etiqueta = `${g.id}, ${nombre(g.id)}${danada ? `, ${precioCorto.format(precio)} euros` : ''}`;
     const accesible = interactivo
       ? `role="button" tabindex="0" aria-pressed="${g.id === seleccionada}" aria-label="${etiqueta}"`
       : `aria-label="${etiqueta}"`;
     return `<g class="${clase}" data-pieza="${g.id}" ${accesible}>
-      <rect ${r(g)}/>
-      <text class="num${g.w < 30 ? ' estrecha' : ''}" x="${cx}" y="${conPrecio ? cy - 8 : cy}">${g.id}</text>
-      ${conPrecio ? `<text class="precio" x="${cx}" y="${cy + 10}">${precioCorto.format(precio)} €</text>` : ''}
+      <path d="${g.d}"/>
+      <text class="num${g.estrecha ? ' estrecha' : ''}" x="${g.lx}" y="${conPrecio ? g.ly - 8 : g.ly}">${g.id}</text>
+      ${conPrecio ? `<text class="precio" x="${g.lx}" y="${g.ly + 10}">${precioCorto.format(precio)} €</text>` : ''}
     </g>`;
   }).join('');
   const lados = LADOS.map((l) => `<text class="lado" x="${l.x}" y="${l.y}">${l.texto}</text>`).join('');

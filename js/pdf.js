@@ -4,7 +4,7 @@
 
 import { euros, numero, fechaLegible, nombreFichero } from './presupuesto.js';
 import { PIEZAS } from './formula.js';
-import { GEOMETRIA, DECORADO, LADOS, LIENZO } from './coche.js';
+import { GEOMETRIA, DECORADO, LADOS, LIENZO, trazos } from './coche.js';
 
 const A4 = { ancho: 210, alto: 297 };
 const M = 16; // margen
@@ -244,14 +244,32 @@ export function pdfComoFichero(p, logo, JsPDF) {
 /** El coche de coche.js dibujado con jsPDF (vectorial). Devuelve el alto en mm. */
 function dibujarCoche(doc, x0, y0, ancho, danadas) {
   const k = ancho / LIENZO.ancho;
-  const rect = (g, estilo) => doc.roundedRect(x0 + g.x * k, y0 + g.y * k, g.w * k, g.h * k, g.r * k, g.r * k, estilo);
-  for (const d of DECORADO) { doc.setFillColor(...(d.cristal ? CRISTAL : GRIS_DECORADO)); rect(d, 'F'); }
+  const trazar = (d, estilo) => {
+    let inicio;
+    let previo;
+    const segmentos = [];
+    for (const { c, p } of trazos(d)) {
+      if (c === 'M') { inicio = p; previo = p; } else if (c === 'L') {
+        segmentos.push([(p[0] - previo[0]) * k, (p[1] - previo[1]) * k]);
+        previo = p;
+      } else if (c === 'C') {
+        // jsPDF: los puntos de control de la curva van relativos al inicio del tramo.
+        segmentos.push(p.map((v, i) => (v - previo[i % 2]) * k));
+        previo = p.slice(4);
+      }
+    }
+    doc.lines(segmentos, x0 + inicio[0] * k, y0 + inicio[1] * k, [1, 1], estilo, true);
+  };
+  for (const d of DECORADO) {
+    doc.setFillColor(...(d.tipo === 'cristal' ? CRISTAL : d.tipo === 'rueda' ? SUAVE : GRIS_DECORADO));
+    trazar(d.d, 'F');
+  }
   for (const g of GEOMETRIA) {
     const danada = danadas.has(g.id);
     doc.setFillColor(...(danada ? ACENTO : GRIS_PIEZA)).setDrawColor(...(danada ? TINTA : [142, 151, 159])).setLineWidth(danada ? 0.35 : 0.25);
-    rect(g, 'FD');
-    doc.setFont('helvetica', 'bold').setFontSize(g.w < 30 ? 6.5 : 9).setTextColor(...TINTA);
-    doc.text(g.id, x0 + (g.x + g.w / 2) * k, y0 + (g.y + g.h / 2) * k, { align: 'center', baseline: 'middle' });
+    trazar(g.d, 'FD');
+    doc.setFont('helvetica', 'bold').setFontSize(g.estrecha ? 6.5 : 9).setTextColor(...TINTA);
+    doc.text(g.id, x0 + g.lx * k, y0 + g.ly * k, { align: 'center', baseline: 'middle' });
   }
   doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...ROJO);
   for (const l of LADOS) doc.text(l.texto, x0 + l.x * k, y0 + l.y * k, { align: 'center', baseline: 'middle' });

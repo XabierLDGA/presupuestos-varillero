@@ -2,16 +2,17 @@
 // vive entera en formula.js.
 
 import {
-  TAMANOS, ORIENTACIONES, PIEZAS, TARIFAS, VERSION_FORMULA,
-  tarifasPorDefecto, precioReparacion, conceptoReparacion, calcular,
+  TIPOS, ORIENTACIONES, TABLAS, TARIFAS, VERSION_FORMULA,
+  tarifasPorDefecto, tablaDe, pieza, calcular,
 } from './formula.js';
+import { svgCoche } from './coche.js';
 import { totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
 import * as db from './db.js';
 import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.3.1';
+const VERSION_APP = '0.4.0';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -85,11 +86,15 @@ async function reducirImagen(fichero, maximo, calidad) {
 
 const BORRADOR = 'borrador';
 const borradorVacio = () => ({
-  cliente: { nombre: '', telefono: '', email: '', nif: '' },
-  vehiculo: { modelo: '', matricula: '' },
-  asistente: { pieza: '', abolladuras: '', tamano: TAMANOS[0], orientacion: 'horizontal' },
-  reparaciones: [],
-  suplementos: { urgencia: false, desplazamiento: '', pintura: '' },
+  cliente: { nombre: '', telefono: '', email: '', nif: '', direccion: '' },
+  vehiculo: { modelo: '', matricula: '', bastidor: '', color: '', aseguradora: '', fechaReparacion: '' },
+  // Piezas con daño: { '0': { tipo, impactos, col, orientacion, aluminio, precio } }
+  piezas: {},
+  seleccionada: null,
+  ultimo: { tipo: 'granizo', col: 0 },  // para rellenar la siguiente pieza igual
+  otras: [],
+  suplementos: { urgencia: false, desplazamiento: false, desmontaje: '', pintura: '' },
+  descuentoPct: '',
   notas: '',
   // Al editar: id y número del presupuesto, y los precios con los que se hizo.
   editandoId: null, editandoNumero: null, tarifas: null, ivaPct: null,
@@ -97,18 +102,51 @@ const borradorVacio = () => ({
 
 let borrador = borradorVacio();
 
-function pintarAsistente() {
-  $('#lista-piezas').innerHTML = PIEZAS.map((p) => `<option value="${html(p)}">`).join('');
-  $('#select-tamano').innerHTML = TAMANOS.map((mm) => `<option value="${mm}">${mm} mm</option>`).join('');
+const nombrePieza = (id) => pieza(id)?.nombre ?? id;
+const conDano = (d) => d && (aNumero(d.impactos) > 0 || (d.precio !== '' && d.precio != null));
+
+function pintarOpcionesFijas() {
+  $('#segmentos-tipo').innerHTML = TIPOS.map((o) => `
+    <label><input type="radio" name="p.tipo" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
   $('#segmentos-orientacion').innerHTML = ORIENTACIONES.map((o) => `
-    <label><input type="radio" name="a.orientacion" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
+    <label><input type="radio" name="p.orientacion" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
+  $('#selector-tabla').innerHTML = TABLAS.map((o) => `
+    <label><input type="radio" name="tablaActiva" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
+}
+
+/** Las opciones de diámetro dependen del tipo de daño (mm en granizo, cm en parking). */
+function sincronizarEditor() {
+  const f = $('#form-calcular').elements;
+  const tipo = f['p.tipo'].value || 'granizo';
+  const select = $('#select-diametro');
+  if (select.dataset.tipo !== tipo) {
+    const columnas = tablaDe({ tipo, orientacion: 'horizontal' }, tarifasDe(borrador)).columnas;
+    const previa = Number(select.value) || 0;
+    select.innerHTML = columnas.map((c, i) => `<option value="${i}">${html(c)}</option>`).join('');
+    select.value = String(Math.min(previa, columnas.length - 1));
+    select.dataset.tipo = tipo;
+  }
+  $('#campo-orientacion').hidden = tipo === 'parking';
+  $('#etiqueta-impactos').textContent = tipo === 'parking' ? 'Golpes' : 'Impactos';
+}
+
+function leerEditor() {
+  const f = $('#form-calcular').elements;
+  return {
+    tipo: f['p.tipo'].value || 'granizo',
+    impactos: f['p.impactos'].value.trim(),
+    col: Number(f['p.col'].value) || 0,
+    orientacion: f['p.orientacion'].value || 'horizontal',
+    aluminio: f['p.aluminio'].checked,
+    precio: f['p.precio'].value.trim(),
+  };
 }
 
 function filaReparacion(r = {}) {
   const div = document.createElement('div');
   div.className = 'reparacion';
   div.innerHTML = `
-    <input class="r-concepto" placeholder="Pieza o reparación" aria-label="Concepto" value="${html(r.concepto)}" autocapitalize="sentences">
+    <input class="r-concepto" placeholder="Concepto" aria-label="Concepto" value="${html(r.concepto)}" autocapitalize="sentences">
     <div class="r-numeros">
       <span class="con-unidad"><input class="r-precio" inputmode="decimal" placeholder="0,00" aria-label="Precio" value="${html(aTexto(r.precio))}"><span class="unidad">€</span></span>
       <button type="button" class="boton-icono r-quitar" aria-label="Quitar línea">${ICONO_QUITAR}</button>
@@ -119,18 +157,65 @@ function filaReparacion(r = {}) {
 function leerCalculadora() {
   const f = $('#form-calcular').elements;
   const v = (n) => f[n].value.trim();
+  const piezas = { ...borrador.piezas };
+  let { ultimo } = borrador;
+  if (borrador.seleccionada) {
+    piezas[borrador.seleccionada] = leerEditor();
+    ultimo = { tipo: piezas[borrador.seleccionada].tipo, col: piezas[borrador.seleccionada].col };
+  }
   return {
     ...borrador,
-    cliente: { nombre: v('cliente.nombre'), telefono: v('cliente.telefono'), email: v('cliente.email'), nif: v('cliente.nif') },
-    vehiculo: { modelo: v('vehiculo.modelo'), matricula: v('vehiculo.matricula').toUpperCase() },
-    asistente: {
-      pieza: v('a.pieza'), abolladuras: v('a.abolladuras'),
-      tamano: Number(f['a.tamano'].value), orientacion: f['a.orientacion'].value || 'horizontal',
+    cliente: Object.fromEntries(Object.keys(borradorVacio().cliente).map((k) => [k, v(`cliente.${k}`)])),
+    vehiculo: {
+      ...Object.fromEntries(Object.keys(borradorVacio().vehiculo).map((k) => [k, v(`vehiculo.${k}`)])),
+      matricula: v('vehiculo.matricula').toUpperCase(),
+      bastidor: v('vehiculo.bastidor').toUpperCase(),
     },
-    reparaciones: $$('.reparacion').map((fila) => ({ concepto: $('.r-concepto', fila).value.trim(), precio: $('.r-precio', fila).value })),
-    suplementos: { urgencia: f['s.urgencia'].checked, desplazamiento: v('s.desplazamiento'), pintura: v('s.pintura') },
+    piezas,
+    ultimo,
+    otras: $$('.reparacion').map((fila) => ({ concepto: $('.r-concepto', fila).value.trim(), precio: $('.r-precio', fila).value })),
+    suplementos: {
+      urgencia: f['s.urgencia'].checked, desplazamiento: f['s.desplazamiento'].checked,
+      desmontaje: v('s.desmontaje'), pintura: v('s.pintura'),
+    },
+    descuentoPct: v('descuentoPct'),
     notas: v('notas'),
   };
+}
+
+function rellenarEditor() {
+  const id = borrador.seleccionada;
+  $('#editor-pieza').hidden = !id;
+  $('#ayuda-coche').textContent = id ? 'Toca otra pieza para pasar a ella.' : 'Toca la pieza dañada.';
+  if (!id) return;
+  const d = borrador.piezas[id] ?? {
+    tipo: borrador.ultimo.tipo, impactos: '', col: borrador.ultimo.col,
+    orientacion: pieza(id).orientacion, aluminio: false, precio: '',
+  };
+  const f = $('#form-calcular').elements;
+  f['p.tipo'].value = d.tipo;
+  sincronizarEditor();
+  f['p.col'].value = String(d.col);
+  f['p.impactos'].value = d.impactos;
+  f['p.orientacion'].value = d.orientacion;
+  f['p.aluminio'].checked = Boolean(d.aluminio);
+  f['p.precio'].value = aTexto(d.precio);
+  $('#editor-num').textContent = id;
+  $('#editor-nombre').textContent = nombrePieza(id);
+}
+
+function seleccionarPieza(id) {
+  borrador = leerCalculadora();
+  // Una pieza que se deja sin datos no cuenta como dañada.
+  for (const [k, d] of Object.entries(borrador.piezas)) if (!conDano(d)) delete borrador.piezas[k];
+  borrador.seleccionada = id;
+  rellenarEditor();
+  recalcular();
+  if (id) {
+    // Al número de impactos directamente: en iOS abre el teclado numérico.
+    $('#input-impactos').focus({ preventScroll: true });
+    $('#editor-pieza').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 }
 
 function rellenarCalculadora(b) {
@@ -139,46 +224,48 @@ function rellenarCalculadora(b) {
     ...vacio, ...b,
     cliente: { ...vacio.cliente, ...b.cliente },
     vehiculo: { ...vacio.vehiculo, ...b.vehiculo },
-    asistente: { ...vacio.asistente, ...b.asistente },
     suplementos: { ...vacio.suplementos, ...b.suplementos },
+    ultimo: { ...vacio.ultimo, ...b.ultimo },
+    piezas: { ...b.piezas },
   };
   const f = $('#form-calcular').elements;
   for (const k of Object.keys(vacio.cliente)) f[`cliente.${k}`].value = borrador.cliente[k] ?? '';
   for (const k of Object.keys(vacio.vehiculo)) f[`vehiculo.${k}`].value = borrador.vehiculo[k] ?? '';
-  f['a.pieza'].value = borrador.asistente.pieza;
-  f['a.abolladuras'].value = borrador.asistente.abolladuras;
-  f['a.tamano'].value = String(borrador.asistente.tamano);
-  f['a.orientacion'].value = borrador.asistente.orientacion;
   f['s.urgencia'].checked = Boolean(borrador.suplementos.urgencia);
-  f['s.desplazamiento'].value = aTexto(borrador.suplementos.desplazamiento);
+  f['s.desplazamiento'].checked = Boolean(borrador.suplementos.desplazamiento);
+  f['s.desmontaje'].value = aTexto(borrador.suplementos.desmontaje);
   f['s.pintura'].value = aTexto(borrador.suplementos.pintura);
+  f.descuentoPct.value = aTexto(borrador.descuentoPct);
   f.notas.value = borrador.notas ?? '';
-  $('#reparaciones').replaceChildren(...borrador.reparaciones.map(filaReparacion));
+  $('#reparaciones').replaceChildren(...borrador.otras.map(filaReparacion));
+  $('#select-diametro').dataset.tipo = '';
+  rellenarEditor();
   pintarModoEdicion();
   recalcular();
 }
 
 /** Precios con los que se calcula: los del presupuesto si se está editando, si no los actuales. */
-const tarifasDe = (b) => (b.tarifas?.tabla ? b.tarifas : estado.tarifas);
-
-function sugerido(b) {
-  const a = b.asistente;
-  return precioReparacion({ abolladuras: aNumero(a.abolladuras), tamano: a.tamano, orientacion: a.orientacion }, tarifasDe(b));
-}
+const tarifasDe = (b) => (b.tarifas?.granizoH ? b.tarifas : estado.tarifas);
 
 /** Aplica la fórmula y suma el IVA. */
 function calcularTodo(b) {
   const tarifas = tarifasDe(b);
   const ivaPct = b.ivaPct ?? estado.empresa.ivaPct;
+  const piezas = Object.fromEntries(Object.entries(b.piezas).map(([id, d]) => [id, {
+    ...d, impactos: aNumero(d.impactos), precio: d.precio === '' || d.precio == null ? null : aNumero(d.precio),
+  }]));
   const r = calcular({
-    reparaciones: b.reparaciones.map((x) => ({ concepto: x.concepto, precio: aNumero(x.precio) })),
+    piezas,
+    otras: b.otras.map((x) => ({ concepto: x.concepto, precio: aNumero(x.precio) })),
     suplementos: {
       urgencia: b.suplementos.urgencia,
-      desplazamiento: aNumero(b.suplementos.desplazamiento),
+      desplazamiento: b.suplementos.desplazamiento,
+      desmontaje: aNumero(b.suplementos.desmontaje),
       pintura: aNumero(b.suplementos.pintura),
     },
+    descuentoPct: aNumero(b.descuentoPct),
   }, tarifas);
-  return { lineas: r.lineas, avisos: r.avisos, ivaPct, tarifas, ...totales(r.lineas, ivaPct) };
+  return { lineas: r.lineas, avisos: r.avisos, porPieza: r.porPieza, ivaPct, tarifas, ...totales(r.lineas, ivaPct) };
 }
 
 const lineaHTML = (l) => `
@@ -186,45 +273,56 @@ const lineaHTML = (l) => `
     ? `<small>${numero(l.cantidad)}${l.unidad ? ' ' + html(l.unidad) : ''} × ${euros(l.precio)}</small>` : ''}</span>
       <span class="importe">${euros(l.importe)}</span></li>`;
 
+/** Piezas con daño → precio, para pintarlas en el coche. */
+const preciosDePiezas = (lineas) => Object.fromEntries(
+  (lineas ?? []).filter((l) => l.pieza && l.pieza !== 'DES').map((l) => [l.pieza, l.importe]));
+
 function recalcular() {
+  sincronizarEditor();
   borrador = leerCalculadora();
   localStorage.setItem(BORRADOR, JSON.stringify(borrador));
   const c = calcularTodo(borrador);
-  const s = sugerido(borrador);
+  const tarifas = tarifasDe(borrador);
+  const precios = preciosDePiezas(c.lineas);
 
-  // Asistente
-  $('#precio-sugerido').value = euros(s.precio);
-  $('#avisos-asistente').innerHTML = borrador.asistente.abolladuras
-    ? s.avisos.map((a) => `<li>${html(a)}</li>`).join('') : '';
-  $('#boton-anadir-reparacion').disabled = !(s.precio > 0);
-  $('#etiqueta-urgencia').textContent = `+${euros(tarifasDe(borrador).urgencia)}`;
+  // Coche y lista de piezas con daño
+  $('#coche').innerHTML = svgCoche({ precios, seleccionada: borrador.seleccionada, nombre: nombrePieza });
+  const conDanos = c.lineas.filter((l) => l.pieza && l.pieza !== 'DES');
+  $('#piezas-danadas').innerHTML = conDanos.map((l) => `
+    <li><button type="button" data-pieza="${l.pieza}"${l.pieza === borrador.seleccionada ? ' aria-current="true"' : ''}>
+      <span class="insignia">${html(l.pieza)}</span>
+      <span class="pd-texto">${html(nombrePieza(l.pieza))}<small>${l.impactos ? `${l.impactos} × ${html(l.diametro)}` : 'Precio a mano'}${l.aluminio ? ', aluminio' : ''}</small></span>
+      <span class="pd-precio">${euros(l.importe)}</span>
+    </button></li>`).join('');
+
+  // Editor de la pieza tocada
+  const id = borrador.seleccionada;
+  if (id) {
+    const r = c.porPieza[id] ?? { precioTabla: 0, avisos: [] };
+    const d = borrador.piezas[id];
+    $('#precio-tabla').value = euros(r.precioTabla);
+    $('#explica-precio').textContent = r.fila
+      ? `Según tu tabla (fila de ${r.fila}${d.tipo === 'parking' ? ' golpes' : ' impactos'})`
+      : 'Según tu tabla';
+    $('#avisos-pieza').innerHTML = (r.manual ? [] : r.avisos).map((a) => `<li>${html(a)}</li>`).join('');
+    $('#etiqueta-aluminio').textContent = `+${numero(tarifas.aluminioPct)} %`;
+  }
+  $('#etiqueta-urgencia').textContent = `+${euros(tarifas.urgencia)}`;
+  $('#etiqueta-desplazamiento').textContent = `+${euros(tarifas.desplazamiento)}`;
 
   // Desglose
-  const pendiente = s.precio > 0
-    ? `<p class="aviso">Tienes ${euros(s.precio)} en el asistente sin añadir a reparaciones.</p>` : '';
-  $('#desglose').innerHTML = pendiente + (c.lineas.length
-    ? `<ul class="lineas">${c.lineas.map(lineaHTML).join('')}</ul>
+  const avisos = c.avisos.length ? `<ul class="pendiente">${c.avisos.map((a) => `<li>${html(a)}</li>`).join('')}</ul>` : '';
+  $('#desglose').innerHTML = c.lineas.length
+    ? `${avisos}<ul class="lineas">${c.lineas.map(lineaHTML).join('')}</ul>
        <dl class="totales">
          <div><dt>Base imponible</dt><dd>${euros(c.base)}</dd></div>
          <div><dt>IVA ${numero(c.ivaPct)} %</dt><dd>${euros(c.iva)}</dd></div>
          <div class="total"><dt>Total</dt><dd>${euros(c.total)}</dd></div>
        </dl>`
-    : `<ul class="pendiente">${c.avisos.map((a) => `<li>${html(a)}</li>`).join('')}</ul>`);
+    : avisos;
 
   $('#total-importe').value = euros(c.total);
-  $('#boton-crear').disabled = !c.lineas.length && !(s.precio > 0);
-}
-
-function anadirReparacion() {
-  const b = leerCalculadora();
-  const s = sugerido(b);
-  if (!(s.precio > 0)) return false;
-  $('#reparaciones').append(filaReparacion({ concepto: conceptoReparacion(b.asistente), precio: s.precio }));
-  const f = $('#form-calcular').elements;
-  f['a.pieza'].value = '';
-  f['a.abolladuras'].value = '';
-  recalcular();
-  return true;
+  $('#boton-crear').disabled = !c.lineas.length;
 }
 
 function pintarModoEdicion() {
@@ -261,13 +359,9 @@ async function ponerFotos(fotos) {
 }
 
 async function crearPresupuesto() {
-  // Precio calculado en el asistente pero sin añadir: el olvido más fácil.
-  const s = sugerido(leerCalculadora());
-  if (s.precio > 0 && confirm(`Hay ${euros(s.precio)} en el asistente sin añadir. ¿Lo añado a reparaciones?`)) anadirReparacion();
-
   const b = leerCalculadora();
   const c = calcularTodo(b);
-  if (!c.lineas.length) { aviso('Añade al menos una reparación'); return; }
+  if (!c.lineas.length) { aviso('Toca en el coche la pieza dañada'); return; }
   $('#boton-crear').disabled = true;
 
   try {
@@ -286,8 +380,10 @@ async function crearPresupuesto() {
       modificado: ahora.toISOString(),
       cliente: b.cliente,
       vehiculo: b.vehiculo,
-      reparaciones: b.reparaciones,
+      piezas: Object.fromEntries(Object.entries(b.piezas).filter(([, d]) => conDano(d))),
+      otras: b.otras,
       suplementos: b.suplementos,
+      descuentoPct: b.descuentoPct,
       notas: b.notas,
       fotos: [...estado.fotos],
       lineas: c.lineas,
@@ -295,7 +391,7 @@ async function crearPresupuesto() {
       base: c.base, iva: c.iva, total: c.total,
       condiciones: previo?.condiciones ?? condiciones,
       empresa: previo?.empresa ?? datosEmpresa,
-      formula: previo?.formula ?? VERSION_FORMULA,
+      formula: VERSION_FORMULA,
       tarifas: c.tarifas,
     };
     await db.guardarPresupuesto(p);
@@ -314,11 +410,13 @@ async function crearPresupuesto() {
 }
 
 async function cargarEnCalculadora(p, editar) {
-  // Los presupuestos de antes del cambio a PDR no tienen reparaciones: se toman sus líneas.
-  const reparaciones = p.reparaciones ?? (p.lineas ?? []).map((l) => ({ concepto: l.concepto, precio: l.importe }));
+  // Presupuestos de versiones anteriores (sin piezas): sus líneas pasan a «Otros conceptos».
+  const otras = p.otras ?? p.reparaciones ?? (p.piezas ? [] : (p.lineas ?? []).map((l) => ({ concepto: l.concepto, precio: l.importe })));
+  const s = p.suplementos ?? {};
   rellenarCalculadora({
-    cliente: p.cliente, vehiculo: p.vehiculo, reparaciones,
-    suplementos: p.suplementos, notas: p.notas ?? p.obra ?? '',
+    cliente: p.cliente, vehiculo: p.vehiculo, piezas: p.piezas ?? {}, otras,
+    suplementos: { ...s, desplazamiento: s.desplazamiento === true || aNumero(s.desplazamiento) > 0 },
+    descuentoPct: p.descuentoPct ?? '', notas: p.notas ?? p.obra ?? '',
     // Al editar se recalcula con los precios e IVA con los que se hizo; al duplicar, con los actuales.
     ...(editar ? { editandoId: p.id, editandoNumero: p.numero, tarifas: p.tarifas, ivaPct: p.ivaPct } : {}),
   });
@@ -347,7 +445,7 @@ async function pintarLista() {
 function filtrarLista() {
   const q = normalizar($('#buscar').value);
   const visibles = estado.lista.filter((p) =>
-    !q || normalizar(`${p.numero} ${p.cliente?.nombre} ${p.vehiculo?.modelo} ${p.vehiculo?.matricula} ${fechaLegible(p.fecha)}`).includes(q));
+    !q || normalizar(`${p.numero} ${p.cliente?.nombre} ${p.vehiculo?.modelo} ${p.vehiculo?.matricula} ${p.vehiculo?.bastidor} ${p.vehiculo?.aseguradora} ${fechaLegible(p.fecha)}`).includes(q));
   $('#lista-presupuestos').innerHTML = visibles.map((p) => `
     <li><a href="#/presupuesto/${p.id}">
       <span class="lista-cliente">${html(p.cliente?.nombre || 'Sin cliente')}</span>
@@ -365,6 +463,7 @@ async function pintarDetalle(id) {
   estado.actual = p ?? null;
   if (!p) { $('#detalle').innerHTML = '<p class="vacio">Este presupuesto ya no existe.</p>'; return; }
   const c = p.cliente ?? {};
+  const v = p.vehiculo ?? {};
   const notas = p.notas ?? p.obra;
   $('#titulo').textContent = `Nº ${p.numero}`;
   $('#detalle').innerHTML = `
@@ -375,8 +474,13 @@ async function pintarDetalle(id) {
     <div class="bloque">
       <h2>${html(c.nombre || 'Sin cliente')}</h2>
       ${vehiculoTexto(p.vehiculo) ? `<p class="vehiculo">${html(vehiculoTexto(p.vehiculo))}</p>` : ''}
-      ${[c.telefono, c.email, c.nif && 'NIF ' + c.nif, c.direccion].filter(Boolean).map((d) => `<p class="dato">${html(d)}</p>`).join('')}
+      ${[c.telefono, c.email, c.nif && 'NIF ' + c.nif, c.direccion,
+        v.bastidor && 'Bastidor ' + v.bastidor, v.color && 'Color ' + v.color.toLowerCase(),
+        v.aseguradora && 'Aseguradora: ' + v.aseguradora,
+        v.fechaReparacion && 'Reparación el ' + fechaLegible(v.fechaReparacion)]
+        .filter(Boolean).map((d) => `<p class="dato">${html(d)}</p>`).join('')}
     </div>
+    ${p.piezas ? `<div class="bloque"><h2>Daños</h2><div class="coche pequeno">${svgCoche({ precios: preciosDePiezas(p.lineas), interactivo: false, nombre: nombrePieza })}</div></div>` : ''}
     <div class="bloque">
       <ul class="lineas">${p.lineas.map(lineaHTML).join('')}</ul>
       <dl class="totales">
@@ -424,15 +528,21 @@ function pintarCamposTarifas() {
     .join('');
 }
 
-function pintarTablaPrecios() {
-  const t = estado.tarifas.tabla;
+let tablaPintada = 'granizoH';
+
+function pintarTablaPrecios(id = tablaPintada) {
+  tablaPintada = id;
+  $('#form-ajustes').elements.tablaActiva.value = id;
+  const t = estado.tarifas[id];
+  const que = id === 'parking' ? 'golpes' : 'impactos';
   $('#tabla-precios').innerHTML = `
     <table>
-      <thead><tr><th scope="col">Hasta</th>${t.tamanos.map((mm) => `<th scope="col">${mm} mm</th>`).join('')}</tr></thead>
-      <tbody>${t.filas.map((hasta, i) => `
+      <caption class="oculto">${html(TABLAS.find((x) => x.id === id).titulo)}</caption>
+      <thead><tr><th scope="col">${que === 'golpes' ? 'Golpes' : 'Impactos'}</th>${t.columnas.map((c) => `<th scope="col">${html(c)}</th>`).join('')}</tr></thead>
+      <tbody>${t.filas.map((n, i) => `
         <tr>
-          <th scope="row"><input name="tabla.f.${i}" inputmode="numeric" pattern="[0-9]*" value="${hasta}" aria-label="Fila ${i + 1}: hasta cuántas abolladuras"></th>
-          ${t.precios[i].map((precio, j) => `<td><input name="tabla.p.${i}.${j}" inputmode="decimal" value="${html(aTexto(precio))}" aria-label="Hasta ${hasta} abolladuras de ${t.tamanos[j]} mm, en euros"></td>`).join('')}
+          <th scope="row"><input name="tabla.f.${i}" inputmode="numeric" pattern="[0-9]*" value="${n}" aria-label="Fila ${i + 1}: número de ${que}"></th>
+          ${t.precios[i].map((precio, j) => `<td><input name="tabla.p.${i}.${j}" inputmode="decimal" value="${html(aTexto(precio))}" aria-label="${n} ${que} de ${html(t.columnas[j])}, en euros"></td>`).join('')}
         </tr>`).join('')}
       </tbody>
     </table>`;
@@ -464,12 +574,12 @@ async function guardarAjustes() {
     const v = f[`tarifa.${t.id}`].value;
     estado.tarifas[t.id] = v === '' ? defecto[t.id] : aNumero(v);
   }
-  // Tabla: una casilla vacía conserva su valor anterior.
-  const tabla = estado.tarifas.tabla;
-  tabla.filas = tabla.filas.map((h, i) => (f[`tabla.f.${i}`].value === '' ? h : Math.round(aNumero(f[`tabla.f.${i}`].value))));
-  tabla.precios = tabla.precios.map((fila, i) => fila.map((p, j) => {
-    const v = f[`tabla.p.${i}.${j}`].value;
-    return v === '' ? p : aNumero(v);
+  // Tabla a la vista: una fila vacía conserva su número; una casilla vacía queda sin precio.
+  const tabla = estado.tarifas[tablaPintada];
+  tabla.filas = tabla.filas.map((n, i) => (f[`tabla.f.${i}`].value === '' ? n : Math.round(aNumero(f[`tabla.f.${i}`].value))));
+  tabla.precios = tabla.precios.map((fila, i) => fila.map((_p, j) => {
+    const v = f[`tabla.p.${i}.${j}`].value.trim();
+    return v === '' ? null : aNumero(v);
   }));
   await Promise.all([db.guardarAjuste('empresa', estado.empresa), db.guardarAjuste('tarifas', estado.tarifas)]);
   recalcular();
@@ -516,8 +626,8 @@ function exportarCopia() {
 
 async function cargarTarifas() {
   const guardadas = await db.leerAjuste('tarifas');
-  // Las tarifas de antes del cambio a PDR no tienen tabla: se ignoran.
-  return guardadas?.tabla ? { ...tarifasPorDefecto(), ...guardadas } : tarifasPorDefecto();
+  // Las tarifas de versiones anteriores (sin sus tablas) se ignoran.
+  return guardadas?.granizoH ? { ...tarifasPorDefecto(), ...guardadas } : tarifasPorDefecto();
 }
 
 async function importar(fichero) {
@@ -584,12 +694,12 @@ async function iniciar() {
   estado.tarifas = await cargarTarifas();
   estado.fotos = (await db.leerAjuste('borradorFotos')) ?? [];
 
-  pintarAsistente();
+  pintarOpcionesFijas();
   pintarCamposTarifas();
   let guardado = null;
   try { guardado = JSON.parse(localStorage.getItem(BORRADOR)); } catch { /* borrador corrupto: se ignora */ }
-  // Un borrador de antes del cambio a PDR no sirve: se empieza de cero.
-  rellenarCalculadora(guardado?.asistente ? guardado : borradorVacio());
+  // Un borrador de una versión anterior (sin piezas) no sirve: se empieza de cero.
+  rellenarCalculadora(guardado?.piezas ? guardado : borradorVacio());
   pintarFotos();
   rellenarAjustes();
   $('#version').textContent = `Versión ${VERSION_APP}, fórmula ${VERSION_FORMULA}`;
@@ -598,7 +708,31 @@ async function iniciar() {
   $('#form-calcular').addEventListener('input', recalcular);
   $('#form-calcular').addEventListener('change', recalcular);
   $('#form-calcular').addEventListener('submit', (e) => e.preventDefault());
-  $('#boton-anadir-reparacion').addEventListener('click', () => { if (anadirReparacion()) aviso('Añadido a reparaciones'); });
+  // Coche: tocar una pieza la abre en el editor (también con teclado).
+  $('#coche').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-pieza]');
+    if (g) seleccionarPieza(g.dataset.pieza === borrador.seleccionada ? null : g.dataset.pieza);
+  });
+  $('#coche').addEventListener('keydown', (e) => {
+    const g = e.target.closest('[data-pieza]');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); seleccionarPieza(g.dataset.pieza); }
+  });
+  $('#piezas-danadas').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pieza]');
+    if (b) seleccionarPieza(b.dataset.pieza);
+  });
+  $('#boton-listo-pieza').addEventListener('click', () => {
+    seleccionarPieza(null);
+    $('#coche').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  $('#boton-quitar-pieza').addEventListener('click', () => {
+    const id = borrador.seleccionada;
+    borrador = leerCalculadora();
+    delete borrador.piezas[id];
+    borrador.seleccionada = null;
+    rellenarEditor();
+    recalcular();
+  });
   $('#boton-anadir-linea').addEventListener('click', () => {
     const fila = filaReparacion();
     $('#reparaciones').append(fila);
@@ -637,7 +771,7 @@ async function iniciar() {
   $('#boton-borrar').addEventListener('click', borrarActual);
 
   // Ajustes
-  $('#form-ajustes').addEventListener('input', (e) => { if (e.target.type !== 'file') guardarAjustesPronto(); });
+  $('#form-ajustes').addEventListener('input', (e) => { if (e.target.type !== 'file' && e.target.name !== 'tablaActiva') guardarAjustesPronto(); });
   $('#form-ajustes').addEventListener('submit', (e) => e.preventDefault());
   $('#logo-fichero').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) cargarLogo(f); });
   $('#boton-quitar-logo').addEventListener('click', async () => {
@@ -645,9 +779,16 @@ async function iniciar() {
     await db.guardarAjuste('empresa', estado.empresa);
     pintarLogo();
   });
+  $('#selector-tabla').addEventListener('change', async (e) => {
+    e.stopPropagation();
+    clearTimeout(guardarTimer);
+    await guardarAjustes();           // guarda la tabla que estaba a la vista antes de cambiar
+    pintarTablaPrecios(e.target.value);
+  });
   $('#boton-tabla-serie').addEventListener('click', async () => {
-    if (!confirm('¿Cambiar tu tabla por la de ejemplo? Se pierden los precios que hayas puesto.')) return;
-    estado.tarifas.tabla = tarifasPorDefecto().tabla;
+    if (!confirm('¿Volver a las tablas originales? Se pierden los cambios que hayas hecho en las tres tablas.')) return;
+    const serie = tarifasPorDefecto();
+    for (const t of TABLAS) estado.tarifas[t.id] = serie[t.id];
     await db.guardarAjuste('tarifas', estado.tarifas);
     pintarTablaPrecios();
     recalcular();

@@ -45,6 +45,8 @@
             <input name="cliente.email" type="email" inputmode="email" autocapitalize="off"></label>
           <label class="campo"><span>NIF</span>
             <input name="cliente.nif" placeholder="Opcional" autocapitalize="characters"></label>
+          <label class="campo"><span>Dirección</span>
+            <input name="cliente.direccion" placeholder="Opcional" autocapitalize="sentences"></label>
         </fieldset>
 
         <fieldset class="bloque">
@@ -53,29 +55,52 @@
             <input name="vehiculo.modelo" placeholder="Ford Focus" autocapitalize="words"></label>
           <label class="campo"><span>Matrícula</span>
             <input name="vehiculo.matricula" placeholder="1234 ABC" autocapitalize="characters"></label>
+          <label class="campo"><span>Bastidor</span>
+            <input name="vehiculo.bastidor" placeholder="Opcional" autocapitalize="characters"></label>
+          <label class="campo"><span>Color</span>
+            <input name="vehiculo.color" placeholder="Opcional" autocapitalize="sentences"></label>
+          <label class="campo"><span>Aseguradora</span>
+            <input name="vehiculo.aseguradora" placeholder="Opcional" autocapitalize="words"></label>
+          <label class="campo"><span>Fecha reparación</span>
+            <input name="vehiculo.fechaReparacion" type="date"></label>
         </fieldset>
 
-        <fieldset class="bloque asistente">
-          <legend>Asistente de precio</legend>
-          <label class="campo"><span>Pieza</span>
-            <input name="a.pieza" list="lista-piezas" placeholder="Capó, techo…" autocapitalize="sentences"></label>
-          <datalist id="lista-piezas"></datalist>
-          <label class="campo"><span>Abolladuras</span>
-            <span class="con-unidad"><input name="a.abolladuras" inputmode="numeric" pattern="[0-9]*"><span class="unidad">uds.</span></span></label>
-          <label class="campo"><span>Tamaño</span>
-            <select name="a.tamano" id="select-tamano"></select></label>
-          <div class="campo"><span>Orientación</span>
-            <div class="segmentos" id="segmentos-orientacion" role="radiogroup" aria-label="Orientación de la pieza"></div></div>
-          <div class="sugerido">
-            <span>Precio según tu tabla</span>
-            <output id="precio-sugerido">0,00 €</output>
+        <fieldset class="bloque danos">
+          <legend>Daños</legend>
+          <p class="ayuda" id="ayuda-coche">Toca la pieza dañada.</p>
+          <div class="coche" id="coche"></div>
+
+          <div class="editor-pieza" id="editor-pieza" hidden>
+            <div class="editor-cabecera">
+              <span class="insignia" id="editor-num"></span>
+              <strong id="editor-nombre"></strong>
+              <button type="button" class="boton-texto" id="boton-listo-pieza">Listo</button>
+            </div>
+            <div class="campo"><span>Daño</span>
+              <div class="segmentos" id="segmentos-tipo" role="radiogroup" aria-label="Tipo de daño"></div></div>
+            <label class="campo"><span id="etiqueta-impactos">Impactos</span>
+              <span class="con-unidad"><input name="p.impactos" id="input-impactos" inputmode="numeric" pattern="[0-9]*"><span class="unidad">uds.</span></span></label>
+            <label class="campo"><span>Diámetro</span>
+              <select name="p.col" id="select-diametro"></select></label>
+            <div class="campo" id="campo-orientacion"><span>Pieza</span>
+              <div class="segmentos" id="segmentos-orientacion" role="radiogroup" aria-label="Orientación de la pieza"></div></div>
+            <label class="campo casilla"><span>Aluminio</span>
+              <span class="interruptor"><input type="checkbox" name="p.aluminio"><span id="etiqueta-aluminio"></span></span></label>
+            <div class="sugerido">
+              <span id="explica-precio">Según tu tabla</span>
+              <output id="precio-tabla">0,00 €</output>
+            </div>
+            <ul class="avisos-asistente" id="avisos-pieza"></ul>
+            <label class="campo"><span>Precio a mano</span>
+              <span class="con-unidad"><input name="p.precio" inputmode="decimal" placeholder="Opcional"><span class="unidad">€</span></span></label>
+            <button type="button" class="boton-texto texto-peligro" id="boton-quitar-pieza">Quitar el daño de esta pieza</button>
           </div>
-          <ul class="avisos-asistente" id="avisos-asistente"></ul>
-          <button type="button" class="boton-secundario ancho" id="boton-anadir-reparacion" disabled>Añadir a reparaciones</button>
+
+          <ul class="piezas-danadas" id="piezas-danadas"></ul>
         </fieldset>
 
         <fieldset class="bloque">
-          <legend>Reparaciones</legend>
+          <legend>Otros conceptos</legend>
           <div id="reparaciones"></div>
           <button type="button" class="boton-texto" id="boton-anadir-linea">+ Añadir línea a mano</button>
         </fieldset>
@@ -84,8 +109,13 @@
           <legend>Suplementos</legend>
           <label class="campo casilla"><span>Urgencia</span>
             <span class="interruptor"><input type="checkbox" name="s.urgencia"><span id="etiqueta-urgencia"></span></span></label>
-          <label class="campo"><span>Desplazamiento</span>
-            <span class="con-unidad"><input name="s.desplazamiento" inputmode="decimal" placeholder="0"><span class="unidad">€</span></span></label>
+          <label class="campo casilla"><span>Desplazamiento</span>
+            <span class="interruptor"><input type="checkbox" name="s.desplazamiento"><span id="etiqueta-desplazamiento"></span></span></label>
+          <label class="campo"><span>Desmontaje</span>
+            <span class="con-unidad"><input name="s.desmontaje" inputmode="decimal" placeholder="0"><span class="unidad">€</span></span></label>
+          <label class="campo"><span>Descuento P.T.P.</span>
+            <span class="con-unidad"><input name="descuentoPct" inputmode="decimal" placeholder="0"><span class="unidad">%</span></span>
+            <small class="ayuda">Se descuenta del total de las piezas.</small></label>
           <label class="campo"><span>Pintura especial</span>
             <span class="con-unidad"><input name="s.pintura" inputmode="decimal" placeholder="0"><span class="unidad">€</span></span></label>
         </fieldset>
@@ -170,10 +200,11 @@
 
         <fieldset class="bloque">
           <legend>Precios</legend>
-          <p class="ayuda">Tabla de granizo: precio por pieza según cuántas abolladuras tiene (hasta…) y su tamaño. <strong>Los números de serie son de ejemplo</strong>: pon los tuyos. Valen para los presupuestos nuevos.</p>
+          <p class="ayuda">Tus tablas de la Escuela Varilleros. Fila: nº de impactos (si cae entre dos filas, se usa la siguiente). Columna: diámetro. Una casilla vacía no tiene precio y se pone a mano. Los cambios valen para los presupuestos nuevos.</p>
+          <div class="segmentos tres" id="selector-tabla" role="radiogroup" aria-label="Tabla que editas"></div>
           <div class="tabla-precios" id="tabla-precios"></div>
           <div id="campos-tarifas"></div>
-          <button type="button" class="boton-texto" id="boton-tabla-serie">Volver a la tabla de ejemplo</button>
+          <button type="button" class="boton-texto" id="boton-tabla-serie">Volver a las tablas originales</button>
         </fieldset>
       </form>
 

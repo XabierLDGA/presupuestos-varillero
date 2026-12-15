@@ -1,19 +1,19 @@
 # Presupuestos de Varilleros Silvestre
 
-PWA para presupuestar reparaciones de PDR (desabollado sin pintura): calcular el precio de cada pieza con una tabla, crear el presupuesto en PDF, enviarlo por WhatsApp o correo y guardar el histórico en el propio iPhone. Es una web estática sin backend.
+PWA para presupuestar reparaciones de PDR (desabollado sin pintura): tocar las piezas dañadas en un dibujo del coche, calcular su precio con sus tablas, crear el presupuesto en PDF, enviarlo por WhatsApp o correo y guardar el histórico en el propio iPhone. Es una web estática sin backend.
 
 La documentación completa está en [`docs/presupuestos-varillero.html`](https://xabierldga.github.io/presupuestos-varillero/docs/presupuestos-varillero.html).
 
 ## Cambiar la fórmula de precio
 
-Todo está en **`js/formula.js`**. La **tabla de precios de serie es de ejemplo**: cuadra con tres precios de su app anterior, pero el resto es inventado.
+La fórmula está en **`js/formula.js`** y sus tres tablas (granizo en pieza horizontal, granizo en pieza vertical y golpes de parking, copiadas de sus PDF) en **`js/tablas.js`**.
 
-- Si solo cambian los números, no hay que tocar código: se editan en la app, en **Ajustes → Precios** (tabla de nº de abolladuras × tamaño, recargo por pieza vertical y urgencia).
-- `tarifasPorDefecto()`: la tabla y los importes de serie.
-- `precioReparacion()`: el precio de una pieza según la tabla (es lo que usa el asistente).
-- `calcular()`: junta reparaciones y suplementos en líneas sin IVA. El IVA, los totales y el PDF van aparte.
+- Si solo cambian los números, no hay que tocar código: se editan en la app, en **Ajustes → Precios** (las tres tablas, urgencia, desplazamiento y recargo de aluminio).
+- `precioPieza()`: precio de una pieza según su tabla. Si los impactos caen entre dos filas, usa la siguiente.
+- `calcular()`: junta piezas, desmontaje, otros conceptos, descuento P.T.P. y suplementos en líneas sin IVA.
+- `js/coche.js`: el dibujo del coche de su plantilla (piezas 0-10, MD y MI), que comparten la app y el PDF.
 
-Si cambia la forma de calcular, actualiza `tests/formula.test.js` con casos reales y sube `VERSION_FORMULA`.
+Si cambia la forma de calcular, actualiza `tests/formula.test.js` y sube `VERSION_FORMULA`.
 
 ## Probar en local
 

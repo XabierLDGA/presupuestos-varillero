@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra sin conexión.
 // ⚠ Al publicar cambios, sube VERSION para que los móviles descarguen lo nuevo.
-const VERSION = 'v0.3.1';
+const VERSION = 'v0.4.0';
 const CACHE = `presupuestos-${VERSION}`;
 
 const FICHEROS = [
@@ -10,6 +10,8 @@ const FICHEROS = [
   'css/app.css',
   'js/app.js',
   'js/formula.js',
+  'js/tablas.js',
+  'js/coche.js',
   'js/presupuesto.js',
   'js/db.js',
   'js/pdf.js',

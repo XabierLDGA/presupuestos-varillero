@@ -3,123 +3,176 @@
 //  que tocar para cambiarla.
 // ============================================================================
 //
-//  Cómo se calcula un presupuesto:
+//  Cómo se calcula un presupuesto, igual que en su plantilla en papel:
 //
-//   1. El ASISTENTE DE PRECIO da el precio de reparar una pieza a partir de
-//      una TABLA: fila = tramo de nº de abolladuras («hasta 5», «hasta 10»…),
-//      columna = tamaño de la abolladura (10 a 70 mm). Si la pieza es vertical,
-//      se le suma un recargo en %. Ese precio se añade como una línea de
-//      REPARACIONES y se puede retocar a mano.
-//   2. Los SUPLEMENTOS (urgencia, desplazamiento, pintura especial) van en
-//      líneas aparte.
-//   3. calcular() junta todo en las líneas del presupuesto, sin IVA (el IVA y
+//   1. Cada PIEZA del coche (0 a 10, montantes MD y MI) con daño tiene un nº
+//      de impactos y un diámetro. Su precio sale de una de sus TABLAS
+//      (tablas.js): granizo en pieza horizontal, granizo en pieza vertical o
+//      golpes de parking. Fila = nº de impactos (si cae entre dos filas, la
+//      siguiente); columna = diámetro. Si la pieza es de aluminio, se suma un %.
+//      El precio de una pieza se puede poner a mano y manda sobre la tabla.
+//   2. Desmontaje, otras líneas a mano, descuento P.T.P. (% sobre las piezas)
+//      y suplementos (urgencia, desplazamiento, pintura especial).
+//   3. calcular() lo junta en las líneas del presupuesto, sin IVA (el IVA y
 //      los totales están en presupuesto.js).
 //
-//  ⚠ La TABLA DE SERIE ES PROVISIONAL. Está hecha para que cuadre con los
-//    ejemplos del vídeo de su app (1 × 10 mm = 30 €, 130 × 10 mm = 260 €,
-//    130 × 50 mm = 1.000 €), pero hay que sustituirla por la suya. Él la puede
-//    editar en Ajustes → Precios sin tocar código.
-//
-//  Si cambias la forma de los datos, sube VERSION_FORMULA: queda guardada en
-//  cada presupuesto.
+//  Los números se cambian en la app, en Ajustes → Precios. Si cambias la forma
+//  de los datos, sube VERSION_FORMULA: queda guardada en cada presupuesto.
 // ============================================================================
 
 import { redondear } from './presupuesto.js';
+import { GRANIZO_HORIZONTAL, GRANIZO_VERTICAL, PARKING } from './tablas.js';
 
-export const VERSION_FORMULA = 'pdr-provisional-1';
+export const VERSION_FORMULA = 'pdr-escuela-1';
 
-/** Tamaños de abolladura, en mm: las columnas de la tabla. */
-export const TAMANOS = [10, 20, 30, 40, 50, 60, 70];
+/** Las piezas de su plantilla, con la orientación que tienen normalmente. */
+export const PIEZAS = [
+  { id: '0', nombre: 'Capó', orientacion: 'horizontal' },
+  { id: '1', nombre: 'Aleta delantera derecha', orientacion: 'vertical' },
+  { id: '2', nombre: 'Puerta delantera derecha', orientacion: 'vertical' },
+  { id: '3', nombre: 'Puerta trasera derecha', orientacion: 'vertical' },
+  { id: '4', nombre: 'Aleta trasera derecha', orientacion: 'vertical' },
+  { id: '5', nombre: 'Aleta delantera izquierda', orientacion: 'vertical' },
+  { id: '6', nombre: 'Puerta delantera izquierda', orientacion: 'vertical' },
+  { id: '7', nombre: 'Puerta trasera izquierda', orientacion: 'vertical' },
+  { id: '8', nombre: 'Aleta trasera izquierda', orientacion: 'vertical' },
+  { id: '9', nombre: 'Maletero', orientacion: 'horizontal' },
+  { id: '10', nombre: 'Techo', orientacion: 'horizontal' },
+  { id: 'MD', nombre: 'Montante derecho', orientacion: 'vertical' },
+  { id: 'MI', nombre: 'Montante izquierdo', orientacion: 'vertical' },
+];
+export const pieza = (id) => PIEZAS.find((p) => p.id === String(id));
+
+export const TIPOS = [
+  { id: 'granizo', etiqueta: 'Granizo' },
+  { id: 'parking', etiqueta: 'Parking' },
+];
 
 export const ORIENTACIONES = [
   { id: 'horizontal', etiqueta: 'Horizontal' },
   { id: 'vertical', etiqueta: 'Vertical' },
 ];
 
-/** Sugerencias para el campo Pieza (se puede escribir cualquier otra). */
-export const PIEZAS = [
-  'Capó', 'Techo', 'Maletero', 'Portón trasero',
-  'Aleta delantera izq.', 'Aleta delantera dcha.',
-  'Puerta delantera izq.', 'Puerta delantera dcha.',
-  'Puerta trasera izq.', 'Puerta trasera dcha.',
-  'Aleta trasera izq.', 'Aleta trasera dcha.',
-  'Montante izq.', 'Montante dcha.',
+/** Las tablas que se pueden editar en Ajustes. */
+export const TABLAS = [
+  { id: 'granizoH', etiqueta: 'Granizo horiz.', titulo: 'Granizo, piezas horizontales' },
+  { id: 'granizoV', etiqueta: 'Granizo vert.', titulo: 'Granizo, piezas verticales' },
+  { id: 'parking', etiqueta: 'Parking', titulo: 'Golpes de parking' },
 ];
 
-// Tabla provisional: precio a 10 mm por tramo y multiplicador por tamaño.
-const TRAMOS = [5, 10, 20, 30, 50, 75, 100, 150, 200, 300];
-const PRECIO_10MM = [30, 45, 65, 85, 120, 160, 210, 260, 320, 420];
-const POR_TAMANO = [1, 1.6, 2.3, 3, 3.85, 4.6, 5.4];
-const aCinco = (n) => Math.round(n / 5) * 5;
+const copiaTabla = (t) => ({ columnas: [...t.columnas], filas: [...t.filas], precios: t.precios.map((f) => [...f]) });
 
 /** Precios que se editan en Ajustes. Devuelve siempre una copia nueva. */
 export function tarifasPorDefecto() {
   return {
-    tabla: {
-      filas: [...TRAMOS],
-      tamanos: [...TAMANOS],
-      precios: PRECIO_10MM.map((base) => POR_TAMANO.map((m) => aCinco(base * m))),
-    },
-    recargoVerticalPct: 0,
-    urgencia: 60,
+    granizoH: copiaTabla(GRANIZO_HORIZONTAL),
+    granizoV: copiaTabla(GRANIZO_VERTICAL),
+    parking: copiaTabla(PARKING),
+    urgencia: 60,         // de su tabla de golpes de parking
+    desplazamiento: 60,   // ídem
+    aluminioPct: 25,      // ⚠ supuesto nuestro: él pone el suyo en Ajustes
   };
 }
 
-/** Tarifas sueltas (además de la tabla) que salen como campos en Ajustes. */
+/** Tarifas sueltas (además de las tablas) que salen como campos en Ajustes. */
 export const TARIFAS = [
-  { id: 'recargoVerticalPct', etiqueta: 'Recargo pieza vertical', unidad: '%',
-    ayuda: 'Se suma al precio de la tabla cuando la pieza es vertical. 0 si cuesta igual.' },
   { id: 'urgencia', etiqueta: 'Urgencia', unidad: '€' },
+  { id: 'desplazamiento', etiqueta: 'Desplazamiento', unidad: '€' },
+  { id: 'aluminioPct', etiqueta: 'Recargo aluminio', unidad: '%', ayuda: 'Se suma al precio de la tabla en las piezas marcadas como de aluminio.' },
 ];
 
-/** Los suplementos de cada presupuesto. */
-export const SUPLEMENTOS = [
-  { id: 'urgencia', etiqueta: 'Urgencia', tipo: 'casilla' },   // importe: tarifas.urgencia
-  { id: 'desplazamiento', etiqueta: 'Desplazamiento', tipo: 'importe' },
-  { id: 'pintura', etiqueta: 'Pintura especial', tipo: 'importe' },
-];
-
-/**
- * Precio de reparar una pieza según la tabla.
- * @param {{abolladuras:number, tamano:number, orientacion:string}} r
- * @returns {{precio:number, avisos:string[]}}
- */
-export function precioReparacion({ abolladuras, tamano, orientacion }, t) {
-  if (!(abolladuras > 0)) return { precio: 0, avisos: ['Indica el número de abolladuras.'] };
-  const col = t.tabla.tamanos.indexOf(Number(tamano));
-  if (col < 0) return { precio: 0, avisos: ['Elige el tamaño de las abolladuras.'] };
-
-  const avisos = [];
-  let fila = t.tabla.filas.findIndex((hasta) => abolladuras <= hasta);
-  if (fila < 0) {
-    fila = t.tabla.filas.length - 1;
-    avisos.push(`La tabla llega hasta ${t.tabla.filas[fila]} abolladuras: se usa esa fila. Revisa el precio.`);
-  }
-  const base = Number(t.tabla.precios[fila][col]) || 0;
-  const recargo = orientacion === 'vertical' ? (Number(t.recargoVerticalPct) || 0) : 0;
-  return { precio: redondear(base * (1 + recargo / 100)), avisos };
+export function tablaDe({ tipo, orientacion }, t) {
+  if (tipo === 'parking') return t.parking;
+  return orientacion === 'vertical' ? t.granizoV : t.granizoH;
 }
 
-export function conceptoReparacion({ pieza, abolladuras, tamano }) {
-  const n = Number(abolladuras);
-  return `${pieza || 'Reparación'}: ${n} ${n === 1 ? 'abolladura' : 'abolladuras'} de ${tamano} mm`;
+const columnaValida = (tabla, col) => Math.min(Math.max(0, Math.round(Number(col)) || 0), tabla.columnas.length - 1);
+
+/**
+ * Precio de una pieza según su tabla.
+ * @param {{tipo:string, impactos:number, col:number, orientacion?:string, aluminio?:boolean}} d
+ * @returns {{precio:number, avisos:string[], fila?:number, sinPrecio?:boolean}}
+ */
+export function precioPieza({ tipo = 'granizo', impactos, col = 0, orientacion = 'horizontal', aluminio = false }, t) {
+  const n = Math.round(Number(impactos));
+  if (!(n > 0)) return { precio: 0, avisos: [] };
+  const tabla = tablaDe({ tipo, orientacion }, t);
+  const c = columnaValida(tabla, col);
+
+  const avisos = [];
+  let fila = tabla.filas.findIndex((f) => n <= f);
+  if (fila < 0) {
+    fila = tabla.filas.length - 1;
+    avisos.push(`La tabla llega hasta ${tabla.filas[fila]}: se usa ese precio. Revísalo.`);
+  }
+  const base = tabla.precios[fila]?.[c];
+  if (base == null || base === '') {
+    avisos.push(`La tabla no tiene precio para ${tabla.filas[fila]} de ${tabla.columnas[c]}. Ponlo a mano.`);
+    return { precio: 0, avisos, fila: tabla.filas[fila], sinPrecio: true };
+  }
+  const recargo = aluminio ? Number(t.aluminioPct) || 0 : 0;
+  return { precio: redondear(Number(base) * (1 + recargo / 100)), avisos, fila: tabla.filas[fila] };
+}
+
+export function diametroDe(d, t) {
+  const tabla = tablaDe(d, t);
+  return tabla.columnas[columnaValida(tabla, d.col)];
+}
+
+export function conceptoPieza(id, d, t) {
+  const p = pieza(id);
+  const n = Math.round(Number(d.impactos));
+  const alu = d.aluminio ? ' (aluminio)' : '';
+  if (!(n > 0)) return `${p.nombre}${alu}`;
+  const que = d.tipo === 'parking' ? (n === 1 ? 'golpe' : 'golpes') : (n === 1 ? 'impacto' : 'impactos');
+  return `${p.nombre}: ${n} ${que} de ${diametroDe(d, t)}${alu}`;
 }
 
 /**
  * Líneas del presupuesto (sin IVA).
- * @param {{reparaciones: Array<{concepto:string, precio:number}>, suplementos: {urgencia?:boolean, desplazamiento?:number, pintura?:number}}} d
+ * @param {{
+ *   piezas?: Object<string, {tipo, impactos:number, col:number, orientacion, aluminio, precio?:number|null}>,
+ *   otras?: Array<{concepto:string, precio:number}>,
+ *   suplementos?: {urgencia?:boolean, desplazamiento?:boolean, desmontaje?:number, pintura?:number},
+ *   descuentoPct?: number,
+ * }} d
+ * @returns {{lineas:object[], avisos:string[], porPieza:Object<string, object>}}
  */
-export function calcular({ reparaciones = [], suplementos = {} }, t) {
-  const linea = (concepto, precio) => ({ concepto, cantidad: 1, unidad: '', precio: redondear(precio), importe: redondear(precio) });
+export function calcular({ piezas = {}, otras = [], suplementos = {}, descuentoPct = 0 }, t) {
+  const linea = (concepto, precio, extra) => ({
+    concepto, cantidad: 1, unidad: '', precio: redondear(precio), importe: redondear(precio), ...extra,
+  });
+  const lineas = [];
+  const avisos = [];
+  const porPieza = {};
 
-  const lineas = reparaciones
-    .filter((r) => r.concepto || r.precio > 0)
-    .map((r) => linea(r.concepto || 'Reparación', Number(r.precio) || 0));
+  for (const p of PIEZAS) {
+    const d = piezas[p.id];
+    if (!d) continue;
+    const tabla = precioPieza(d, t);
+    const manual = d.precio != null && d.precio !== '' && Number.isFinite(Number(d.precio)) ? Number(d.precio) : null;
+    const precio = manual ?? tabla.precio;
+    porPieza[p.id] = { ...tabla, precio, precioTabla: tabla.precio, manual: manual != null };
+    const n = Math.round(Number(d.impactos));
+    if (!(n > 0) && manual == null) continue;
+    if (manual == null) avisos.push(...tabla.avisos.map((a) => `${p.id}, ${p.nombre}: ${a}`));
+    lineas.push(linea(conceptoPieza(p.id, d, t), precio, {
+      pieza: p.id, impactos: n > 0 ? n : '', diametro: n > 0 ? diametroDe(d, t) : '', aluminio: Boolean(d.aluminio),
+    }));
+  }
+  const sumaPiezas = lineas.reduce((s, l) => s + l.importe, 0);
 
+  if (suplementos.desmontaje > 0) lineas.push(linea('Desmontaje', suplementos.desmontaje, { pieza: 'DES' }));
+  for (const o of otras) {
+    if (o.concepto || o.precio > 0) lineas.push(linea(o.concepto || 'Otro concepto', Number(o.precio) || 0));
+  }
+  if (descuentoPct > 0 && sumaPiezas > 0) {
+    lineas.push(linea(`Descuento P.T.P. (${String(descuentoPct).replace('.', ',')} %)`, -sumaPiezas * descuentoPct / 100));
+  }
   if (suplementos.urgencia) lineas.push(linea('Urgencia', Number(t.urgencia) || 0));
-  if (suplementos.desplazamiento > 0) lineas.push(linea('Desplazamiento', suplementos.desplazamiento));
+  if (suplementos.desplazamiento) lineas.push(linea('Desplazamiento', Number(t.desplazamiento) || 0));
   if (suplementos.pintura > 0) lineas.push(linea('Pintura especial', suplementos.pintura));
 
-  const avisos = reparaciones.some((r) => r.concepto || r.precio > 0) ? [] : ['Añade al menos una reparación.'];
-  return { lineas, avisos };
+  if (!lineas.length) avisos.push('Toca en el coche la pieza dañada para empezar.');
+  return { lineas, avisos, porPieza };
 }

@@ -504,15 +504,16 @@
       <h1>Presupuestos de Varilleros Silvestre</h1>
       <p class="standfirst">
         Una web que se instala en el iPhone como una app para presupuestar reparaciones de PDR
-        (desabollado sin pintura). Con la matrícula, las piezas y las abolladuras, calcula el
-        precio con su tabla, crea el PDF con fotos, lo manda por WhatsApp o correo y guarda el
-        histórico en el móvil. No tiene servidor ni coste.
+        (desabollado sin pintura). Se tocan en un dibujo del coche las piezas dañadas, la app pone
+        el precio con sus tablas de granizo y de golpes de parking, crea el PDF con el mismo
+        formato que su plantilla en papel, lo manda por WhatsApp o correo y guarda el histórico en
+        el móvil. No tiene servidor ni coste.
       </p>
 
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.3.1</span><br><span style="color:var(--ink-faint)">tabla de precios de ejemplo</span></dd>
+          <dd><span class="pill warn">Prototipo 0.4.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -528,7 +529,7 @@
         </div>
         <div>
           <dt>Cobertura</dt>
-          <dd>18 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
+          <dd>21 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
         </div>
       </dl>
     </header>
@@ -545,8 +546,9 @@
       <p>De aquella app le gustaba la idea, pero no le servía: el correo se abría sin el PDF, los
         envíos daban error y no guardaba nada. Lo que pidió:</p>
       <ul>
-        <li><strong>Calcular el precio</strong> de cada pieza por el número de abolladuras y su tamaño, con sus tablas, más urgencia, desplazamiento y pintura especial.</li>
-        <li><strong>Generar el presupuesto</strong> en PDF con su logo, los datos del cliente y del vehículo, un número correlativo, la fecha, la validez, las reparaciones, la base, el IVA, el total, las notas, las condiciones y las fotos del daño.</li>
+        <li><strong>Calcular el precio</strong> de cada pieza por el número de impactos y su diámetro, con sus tablas de la Escuela Varilleros (granizo en pieza horizontal o vertical, y golpes de parking), más urgencia, desplazamiento, desmontaje y aluminio.</li>
+        <li><strong>Hacerlo como su plantilla en papel</strong>: el coche dibujado con las piezas numeradas (0 a 10, montantes MD y MI), y una tabla de pieza, nº de impactos, diámetro y precio. Lo pidió al ver la app: «algo así dentro de la propia app sería brutal».</li>
+        <li><strong>Generar el presupuesto</strong> en PDF con su logo, los datos del vehículo (matrícula, bastidor, modelo, color, fecha de reparación) y del cliente (con la aseguradora), el coche y la tabla de piezas, los totales, las notas, las condiciones y las fotos del daño.</li>
         <li><strong>Mandarlo de verdad</strong> al cliente, con el PDF adjunto, por WhatsApp o correo.</li>
         <li><strong>Guardar cada presupuesto</strong> en la app, con búsqueda por matrícula, y más adelante también en su Google Drive, en una carpeta por coche (<a href="#limites">§14</a>).</li>
       </ul>
@@ -577,20 +579,19 @@
             <div class="paso">Vehículo: marca<br>y modelo, matrícula</div>
           </div>
           <div class="fase">
-            <div class="fase-tit">2 · Precio</div>
-            <div class="paso">Pieza, abolladuras,<br>tamaño, orientación</div>
+            <div class="fase-tit">2 · Daños</div>
+            <div class="paso">Tocar la pieza<br>en el coche</div>
+            <div class="paso">Impactos, diámetro,<br>granizo o parking</div>
             <div class="paso decision">Precio según<br>su tabla</div>
-            <div class="paso">Añadir a reparaciones<br>(una línea por pieza)</div>
           </div>
           <div class="fase">
             <div class="fase-tit">3 · Extras</div>
-            <div class="paso">Urgencia, desplazamiento,<br>pintura especial</div>
+            <div class="paso">Urgencia, desplazamiento,<br>desmontaje, P.T.P.</div>
             <div class="paso">Fotos del daño, notas</div>
           </div>
           <div class="fase">
             <div class="fase-tit">4 · Crear</div>
             <div class="paso">Número del año<br>(2026-0001)</div>
-            <div class="paso salida-aviso">precio sin añadir →<br>pregunta si añadirlo</div>
           </div>
           <div class="fase">
             <div class="fase-tit">5 · Enviar</div>
@@ -607,22 +608,26 @@
         no se pierde nada.
       </p>
       <p>
-        El <strong>asistente de precio</strong> no añade nada por sí solo: muestra el precio de la
-        tabla y, con <em>Añadir a reparaciones</em>, lo convierte en una línea editable («Capó: 130
-        abolladuras de 50 mm», 1.000 €). Se repite por cada pieza. También se pueden añadir líneas
-        a mano. Si al crear queda un precio en el asistente sin añadir, la app pregunta si lo añade.
+        En <strong>Daños</strong> está el coche visto desde arriba con los laterales abiertos, como
+        en su plantilla: <strong>I</strong> a la izquierda y <strong>D</strong> a la derecha. Al tocar
+        una pieza se abre debajo su ficha con el cursor ya en <em>Impactos</em> (en el iPhone sale el
+        teclado numérico): tipo de daño (granizo o parking), nº de impactos, diámetro, si la pieza es
+        horizontal o vertical (viene puesto según la pieza), aluminio y, si hace falta, un precio a
+        mano que manda sobre la tabla. La pieza se pinta en amarillo con su precio y aparece en la
+        lista de debajo. Para pasar a otra pieza basta con tocarla. Lo que no es una pieza va en
+        <em>Otros conceptos</em>, como línea a mano.
       </p>
       <p>
         En la ficha de un presupuesto: <strong>Enviar PDF</strong>, <strong>Editar</strong> (con el
         mismo número, la misma fecha y los precios con los que se hizo) y <strong>Duplicar</strong>
         (con número nuevo, los precios actuales y sin fotos). <strong>Presupuestos</strong> busca
-        por matrícula (sin importar espacios ni guiones), cliente, vehículo, número o fecha.
+        por matrícula (sin importar espacios ni guiones), bastidor, cliente, vehículo, aseguradora, número o fecha.
       </p>
       <p>
         <strong>Ajustes</strong> se guarda solo, sin botón: sus datos para la cabecera del PDF
         (nombre, NIF, dirección, teléfono, correo, Instagram y logo), el IVA, los días de validez,
-        las condiciones, la <strong>tabla de precios</strong>, el recargo de pieza vertical, el
-        importe de la urgencia y la copia de seguridad.
+        las condiciones, las <strong>tres tablas de precios</strong>, los importes de urgencia y
+        desplazamiento, el recargo de aluminio y la copia de seguridad.
       </p>
     </section>
 
@@ -630,55 +635,68 @@
     <section id="formula">
       <h2><span class="num">03</span>La fórmula de precio</h2>
       <p class="lede">
-        Toda la fórmula está en <code>js/formula.js</code>. Es lo único de la app que depende del
-        oficio. Los números los pone él en Ajustes, pero la tabla de serie es de ejemplo.
+        La fórmula está en <code>js/formula.js</code> y sus tablas, copiadas de los PDF de la Escuela
+        Varilleros que nos pasó, en <code>js/tablas.js</code>. Los números se pueden cambiar desde la
+        app, en Ajustes → Precios.
       </p>
 
-      <div class="aviso">
-        <p>
-          <strong>La tabla de serie es provisional.</strong> Está hecha para que cuadre con los tres
-          precios que se ven en el vídeo de su app anterior (1 abolladura de 10 mm = 30 €, 130 de
-          10 mm = 260 € y 130 de 50 mm = 1.000 €), pero el resto de casillas son inventadas. Antes
-          de usarla con clientes tiene que meter sus precios en Ajustes → Precios, o pasarnos su
-          tabla para ponerla de serie.
-        </p>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr><th>Tabla</th><th>Filas (nº de impactos)</th><th>Columnas</th></tr></thead>
+          <tbody>
+            <tr><td>Granizo, piezas horizontales</td><td>1 a 10, luego 13, 16… hasta 400 (55 filas)</td><td>10 a 70 mm</td></tr>
+            <tr><td>Granizo, piezas verticales</td><td>1 a 50</td><td>10 a 70 mm</td></tr>
+            <tr><td>Golpes de parking (incluye abolladuras muy profundas y rayas)</td><td>1, 2, 3, 5 y 6 golpes en la misma pieza</td><td>1-3, 3-5, 5-10, 10-20 y 20-30 cm</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <h3>Cómo se calcula</h3>
       <ol>
-        <li><strong>Asistente (por pieza).</strong> Se busca en la tabla la primera fila cuyo «hasta» cubre el número de abolladuras y la columna de su tamaño (10, 20… 70 mm). Si la pieza es vertical, se suma el recargo en %, que de serie es 0. Si hay más abolladuras que la última fila, se usa esa fila y se avisa.</li>
-        <li><strong>Reparaciones.</strong> Cada precio del asistente se añade como una línea (concepto e importe) y se puede retocar a mano.</li>
-        <li><strong>Suplementos.</strong> Urgencia (importe fijo de Ajustes, 60 € de serie), desplazamiento y pintura especial (importes que se escriben en cada presupuesto), cada uno en su línea.</li>
+        <li><strong>Cada pieza</strong> con daño usa la tabla de su tipo: granizo horizontal, granizo vertical o parking. La fila es la primera que cubre el nº de impactos; si cae entre dos filas se usa la siguiente (11 impactos en horizontal: fila de 13). La columna es el diámetro.</li>
+        <li>Si la casilla está vacía (las <em>X</em> de su tabla, o donde la tabla ya no sigue), la pieza queda a 0 € con un aviso para ponerla a mano. Si hay más impactos que la última fila, se usa la última y también avisa.</li>
+        <li><strong>Aluminio:</strong> suma un % al precio de la tabla en esa pieza.</li>
+        <li><strong>Precio a mano:</strong> si se escribe, manda sobre la tabla.</li>
+        <li><strong>Desmontaje</strong> (importe) y <strong>otros conceptos</strong> (líneas a mano).</li>
+        <li><strong>Descuento P.T.P.:</strong> un % que se resta del total de las piezas, sin contar desmontaje ni suplementos.</li>
+        <li><strong>Suplementos:</strong> urgencia y desplazamiento (60 € cada uno, como en su tabla de parking) y pintura especial (importe).</li>
         <li>El IVA y los totales no son parte de la fórmula: están en <code>js/presupuesto.js</code>.</li>
       </ol>
+
+      <div class="aviso">
+        <p>
+          <strong>Dos datos son supuestos nuestros y hay que confirmarlos con él:</strong> el recargo
+          de aluminio (25 % de serie) y qué es exactamente el <em>P.T.P.</em> de su plantilla (lo
+          tratamos como un descuento en % sobre las piezas). Tampoco está confirmado que, entre dos
+          filas, se use la siguiente y no la anterior.
+        </p>
+      </div>
+
+      <h3>Rarezas copiadas tal cual del original</h3>
+      <ul>
+        <li>En granizo vertical, 12 y 13 impactos de 70 mm valen los dos 355 €, y 2 impactos de 50 y de 60 mm valen los dos 85 €.</li>
+        <li>La tabla de parking no tiene fila para 4 golpes: con 4 se usa la de 5.</li>
+      </ul>
 
       <div class="tabla-wrap">
         <table>
           <thead><tr><th>Pieza de <code>formula.js</code></th><th>Qué es</th></tr></thead>
           <tbody>
-            <tr><td><code>tarifasPorDefecto()</code></td><td>Tabla de serie (filas «hasta», tamaños y precios), recargo vertical y urgencia. Devuelve una copia nueva cada vez.</td></tr>
-            <tr><td><code>TAMANOS</code>, <code>ORIENTACIONES</code>, <code>PIEZAS</code></td><td>Opciones del asistente. <code>PIEZAS</code> son sugerencias: se puede escribir cualquier otra.</td></tr>
-            <tr><td><code>TARIFAS</code></td><td>Campos sueltos de Ajustes (recargo vertical y urgencia).</td></tr>
-            <tr><td><code>precioReparacion()</code></td><td>Precio de una pieza según la tabla, con avisos.</td></tr>
-            <tr><td><code>conceptoReparacion()</code></td><td>Texto de la línea: «Capó: 130 abolladuras de 50 mm».</td></tr>
-            <tr><td><code>calcular()</code></td><td>Reparaciones y suplementos en líneas sin IVA, redondeadas a céntimos.</td></tr>
+            <tr><td><code>PIEZAS</code></td><td>Las 13 piezas de su plantilla, con su orientación habitual (capó, techo y maletero horizontales; aletas, puertas y montantes verticales).</td></tr>
+            <tr><td><code>tarifasPorDefecto()</code></td><td>Las tres tablas, urgencia, desplazamiento y recargo de aluminio. Devuelve una copia nueva cada vez.</td></tr>
+            <tr><td><code>precioPieza()</code></td><td>Precio de una pieza según su tabla, con la fila usada y los avisos.</td></tr>
+            <tr><td><code>conceptoPieza()</code></td><td>Texto de la línea: «Techo: 130 impactos de 50 mm».</td></tr>
+            <tr><td><code>calcular()</code></td><td>Piezas, desmontaje, otros conceptos, descuento y suplementos en líneas sin IVA. Las líneas de pieza llevan además <code>pieza</code>, <code>impactos</code>, <code>diametro</code> y <code>aluminio</code> para la tabla del PDF.</td></tr>
           </tbody>
         </table>
       </div>
 
       <h3>Cómo cambiarla</h3>
       <ol>
-        <li>Si solo cambian los números, no hace falta tocar código: se cambian en Ajustes → Precios. Para que su tabla salga de serie en una instalación nueva, cambia <code>TRAMOS</code>, <code>PRECIO_10MM</code> y <code>POR_TAMANO</code>, o pon la tabla entera en <code>tarifasPorDefecto()</code>.</li>
-        <li>Si cambia la forma de calcular (otros tipos de daño, tablas por tipo, precio por abolladura…), reescribe <code>precioReparacion</code> o <code>calcular</code> y ajusta <code>tests/formula.test.js</code> con casos reales.</li>
-        <li>Sube <code>VERSION_FORMULA</code> (queda guardada en cada presupuesto) y publica (<a href="#despliegue">§10</a>) subiendo <code>VERSION</code> en <code>sw.js</code>.</li>
+        <li>Si solo cambian los números, no hace falta tocar código: se cambian en Ajustes → Precios. Para que salgan de serie en una instalación nueva, cambia <code>js/tablas.js</code>.</li>
+        <li>Si cambia la forma de calcular, cambia <code>precioPieza</code> o <code>calcular</code> y ajusta <code>tests/formula.test.js</code>.</li>
+        <li>Sube <code>VERSION_FORMULA</code> (ahora <code>pdr-escuela-1</code>; queda guardada en cada presupuesto) y publica (<a href="#despliegue">§10</a>) subiendo <code>VERSION</code> en <code>sw.js</code>.</li>
       </ol>
-
-      <h3>Lo que falta saber</h3>
-      <ul>
-        <li><strong>Su tabla real</strong> y si tiene una por tipo de daño: en su app había un selector «Tipo de daño» con «Granizo».</li>
-        <li>Si la pieza vertical cuesta distinto y cuánto (el selector existía en su app, pero en el vídeo solo se ve horizontal).</li>
-        <li>Si desplazamiento y pintura especial tienen un importe habitual que convenga poner de serie.</li>
-      </ul>
     </section>
 
     <!-- ============================================ -->
@@ -693,15 +711,16 @@
         <table>
           <thead><tr><th>Fichero</th><th>Responsabilidad</th></tr></thead>
           <tbody>
-            <tr><td><code>js/formula.js</code></td><td>Fórmula de precio de PDR: tabla, asistente, suplementos y cálculo de líneas. Lo único que depende del oficio.</td></tr>
+            <tr><td><code>js/formula.js</code>, <code>js/tablas.js</code></td><td>Fórmula de precio de PDR (piezas, tablas, suplementos y cálculo de líneas) y sus tres tablas. Lo único que depende del oficio.</td></tr>
+            <tr><td><code>js/coche.js</code></td><td>Geometría del coche de su plantilla y su dibujo en SVG; <code>pdf.js</code> usa la misma geometría.</td></tr>
             <tr><td><code>js/presupuesto.js</code></td><td>Redondeo a céntimos, IVA y totales, número correlativo, fechas, formatos en euros y nombre del fichero PDF. No depende del DOM, así que se prueba en Node.</td></tr>
-            <tr><td><code>js/app.js</code></td><td>Pantallas, formularios, asistente, fotos (reducidas a JPEG en el móvil), navegación por <code>#/ruta</code>, borrador y ajustes, incluido el editor de la tabla.</td></tr>
+            <tr><td><code>js/app.js</code></td><td>Pantallas, formularios, coche y ficha de cada pieza, fotos (reducidas a JPEG en el móvil), navegación por <code>#/ruta</code>, borrador y ajustes, incluido el editor de las tres tablas.</td></tr>
             <tr><td><code>js/db.js</code></td><td>IndexedDB: presupuestos, ajustes y contador de numeración.</td></tr>
             <tr><td><code>js/pdf.js</code></td><td>Maqueta el PDF con jsPDF. Es síncrono a propósito (<a href="#enviar">§07</a>).</td></tr>
             <tr><td><code>js/compartir.js</code></td><td>Web Share API con ficheros, con descarga como alternativa.</td></tr>
             <tr><td><code>js/copia.js</code></td><td>Exportar e importar la copia JSON.</td></tr>
             <tr><td><code>sw.js</code></td><td>Service worker: guarda la app en caché para que abra sin cobertura.</td></tr>
-            <tr><td><code>assets/logo.jpg</code>, <code>assets/originales/</code></td><td>Logo de serie del PDF (recortado) y las imágenes originales del logo y del icono que pasó él.</td></tr>
+            <tr><td><code>assets/logo.jpg</code>, <code>assets/originales/</code></td><td>Logo de serie del PDF (recortado) y los originales que pasó él: logo, icono y su plantilla de presupuesto en papel.</td></tr>
             <tr><td><code>manifest.webmanifest</code>, <code>icons/</code></td><td>Nombre, colores e iconos de la app instalada (con <code>apple-touch-icon</code> de 180 px para iOS).</td></tr>
             <tr><td><code>vendor/jspdf.umd.min.js</code></td><td>jsPDF 4.2.1 (MIT), servido desde el propio sitio para que funcione sin conexión.</td></tr>
             <tr><td><code>tests/</code></td><td>Tests de <code>node:test</code> de la fórmula y de los totales.</td></tr>
@@ -725,7 +744,7 @@
           <tbody>
             <tr><td><code>presupuestos</code></td><td>Un registro por presupuesto, con clave <code>id</code> (UUID) e índice por <code>creado</code>.</td></tr>
             <tr><td><code>ajustes / empresa</code></td><td>Sus datos, el logo (JPEG en dataURL), el IVA, los días de validez y las condiciones. La primera vez se rellena con «Varilleros Silvestre» y el logo de <code>assets/logo.jpg</code>.</td></tr>
-            <tr><td><code>ajustes / tarifas</code></td><td><code>{ tabla: { filas, tamanos, precios }, recargoVerticalPct, urgencia }</code>. Unas tarifas sin <code>tabla</code> (de antes de la 0.3) se ignoran.</td></tr>
+            <tr><td><code>ajustes / tarifas</code></td><td><code>{ granizoH, granizoV, parking, urgencia, desplazamiento, aluminioPct }</code>, cada tabla con <code>{ columnas, filas, precios }</code> y <code>null</code> donde no hay precio. Las tarifas de versiones anteriores (sin <code>granizoH</code>) se ignoran.</td></tr>
             <tr><td><code>ajustes / contador</code></td><td>Último número usado por año: <code>{ "2026": 7 }</code>.</td></tr>
             <tr><td><code>ajustes / ultimaCopia</code></td><td>Fecha de la última exportación, para el aviso de copia pendiente.</td></tr>
             <tr><td><code>ajustes / borradorFotos</code></td><td>Fotos del presupuesto que se está escribiendo.</td></tr>
@@ -738,24 +757,28 @@
       <pre><code>{
   id, numero: "2026-0001", fecha: "2026-12-15", validoHasta: "2027-01-14",
   creado, modificado,                          // ISO
-  cliente: { nombre, telefono, email, nif },
-  vehiculo: { modelo, matricula },             // matrícula en mayúsculas
-  reparaciones: [{ concepto, precio }],        // lo tecleado, para editar/duplicar
-  suplementos: { urgencia, desplazamiento, pintura },
+  cliente: { nombre, telefono, email, nif, direccion },
+  vehiculo: { modelo, matricula, bastidor, color, aseguradora, fechaReparacion },
+  piezas: { "10": { tipo: "granizo", impactos: "130", col: 4,
+                    orientacion: "horizontal", aluminio: false, precio: "" } },
+  otras: [{ concepto, precio }],               // líneas a mano
+  suplementos: { urgencia, desplazamiento, desmontaje, pintura },
+  descuentoPct,                                // P.T.P.
   notas, fotos: ["data:image/jpeg;base64,…"],  // 1280 px máx., JPEG 72 %
-  lineas: [{ concepto, cantidad, unidad, precio, importe }],
+  lineas: [{ concepto, cantidad, unidad, precio, importe,
+             pieza, impactos, diametro, aluminio }],   // las 4 últimas, solo en piezas
   ivaPct, base, iva, total,
   condiciones, empresa,                        // foto de los ajustes del día (sin logo)
-  formula: "pdr-provisional-1", tarifas        // con qué se calculó
+  formula: "pdr-escuela-1", tarifas            // con qué se calculó
 }</code></pre>
 
       <p>
         El presupuesto guarda una <strong>foto</strong> de sus datos, las condiciones y los
         precios del día en que se creó. Si después cambia el NIF o la tabla en Ajustes, los
         presupuestos antiguos no cambian. La excepción es el logo: no se copia en cada uno para no
-        hinchar el histórico, y el PDF usa siempre el logo actual. Los presupuestos de antes de la
-        0.3 (con <code>obra</code> y <code>lineasExtra</code>) se siguen abriendo: al editarlos,
-        sus líneas pasan a ser reparaciones.
+        hinchar el histórico, y el PDF usa siempre el logo actual. Los presupuestos de versiones
+        anteriores (sin <code>piezas</code>) se siguen abriendo y enviando; al editarlos, sus
+        líneas pasan a «Otros conceptos».
       </p>
       <p>
         <strong>Numeración:</strong> <code>AAAA-NNNN</code> y vuelve a empezar en 1 cada año. El
@@ -768,21 +791,23 @@
     <section id="pdf">
       <h2><span class="num">06</span>El PDF</h2>
       <p class="lede">
-        Se genera en el propio iPhone con jsPDF, en A4 y con la fuente Helvetica de serie, que
-        admite acentos, ñ y €.
+        Sigue el orden de su plantilla en papel, con el estilo de la app. Se genera en el propio
+        iPhone con jsPDF, en A4 y con Helvetica, que admite acentos, ñ y €.
       </p>
       <ul>
-        <li><strong>Cabecera:</strong> logo de 30 mm, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja amarilla.</li>
-        <li><strong>Cliente</strong> a la izquierda y <strong>vehículo</strong> (modelo y matrícula) a la derecha.</li>
-        <li><strong>Tabla:</strong> si todas las líneas son de cantidad 1, que es lo normal en PDR, solo lleva <em>Concepto</em> e <em>Importe</em>; si no, también <em>Cantidad</em> y <em>Precio</em>. Los conceptos largos se parten en varias líneas y la tabla sigue en otra página si hace falta, repitiendo la cabecera.</li>
-        <li><strong>Totales</strong>, las <strong>notas</strong> del presupuesto y las <strong>condiciones</strong> generales.</li>
-        <li><strong>Fotos del daño</strong> en páginas aparte, dos por fila, de 75 mm de alto como máximo.</li>
+        <li><strong>Cabecera:</strong> logo, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja amarilla.</li>
+        <li><strong>Datos</strong> en dos columnas con raya debajo, como los casilleros de su plantilla: a la izquierda, el vehículo (matrícula, bastidor, marca y modelo, color, fecha de reparación); a la derecha, el cliente (nombre, NIF, teléfono, correo, dirección) y la aseguradora. Solo salen los que tienen algo escrito.</li>
+        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en amarillo, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel.</li>
+        <li><strong>Otros conceptos:</strong> líneas a mano, descuento P.T.P. y suplementos.</li>
+        <li><strong>Subtotal, IVA y total</strong>, las <strong>notas</strong> y las <strong>condiciones</strong>.</li>
+        <li><strong>Fotos del daño</strong> en páginas aparte, dos por fila.</li>
         <li>En el pie, el número de presupuesto y de página.</li>
       </ul>
       <p>
-        El fichero se llama <code>Presupuesto-2026-0001-6969-JKR-Nombre-Cliente.pdf</code>, sin
-        acentos ni símbolos, para que llegue bien a cualquier app. Con fotos pesa entre 100 y 300
-        KB por foto, lo que entra sin problema en WhatsApp y en el correo.
+        El dibujo del coche sale de la misma geometría (<code>js/coche.js</code>) en la app (SVG) y
+        en el PDF (rectángulos de jsPDF), así los dos son siempre iguales. El fichero se llama
+        <code>Presupuesto-2026-0001-6969-JKR-Nombre-Cliente.pdf</code>. Los presupuestos de
+        versiones anteriores, sin piezas, salen con la tabla simple de concepto e importe.
       </p>
     </section>
 
@@ -937,11 +962,12 @@ npm start    # http://localhost:8080</code></pre>
         <table>
           <thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
           <tbody>
-            <tr><td>18 tests unitarios (<code>npm test</code>): tabla y tramos, ejemplos del vídeo, recargo vertical, último tramo, concepto, suplementos, redondeo, IVA, numeración, fechas, nombre del fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
-            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: cliente y vehículo, dos piezas por el asistente (una vertical), urgencia, desplazamiento, dos fotos subidas por el campo de fichero, crear, PDF, buscar «6969jk» y ajustes. Total esperado: 1.159 € + 21 % = 1.402,39 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
-            <tr><td>PDF generado en el navegador: bloque de vehículo, tabla Concepto/Importe, notas, condiciones y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>Transcripción de las tablas: mismas filas y columnas que el original, y ninguna columna ni fila baja de precio (así se cazan las erratas al copiar)</td><td><span class="pill ok">Correcto</span></td></tr>
+            <tr><td>21 tests unitarios (<code>npm test</code>): ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
+            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo (el cursor va a Impactos), 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Web publicada en GitHub Pages con el service worker activo</td><td><span class="pill ok">Sin errores</span></td></tr>
-            <tr><td>Safari de iOS real: instalación, cámara, menú de compartir con PDF hacia WhatsApp y Mail, rebote, uso sin conexión</td><td><span class="pill warn">En pruebas</span></td></tr>
+            <tr><td>Safari de iOS real: tocar las piezas con el dedo, teclado numérico, cámara, compartir el PDF a WhatsApp y Mail</td><td><span class="pill warn">En pruebas</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -950,6 +976,18 @@ npm start    # http://localhost:8080</code></pre>
     <!-- ============================================ -->
     <section id="hallazgos">
       <h2><span class="num">13</span>Hallazgos y decisiones de diseño</h2>
+
+      <div class="hallazgo info">
+        <span class="sev info">Decisión</span>
+        <h3>El coche de su plantilla, dentro de la app</h3>
+        <p>
+          En vez de un formulario con un desplegable de piezas, se toca la pieza en el dibujo, como
+          él la marcaría en el papel. Los laterales van abiertos y planos (puertas y aletas a cada
+          lado) porque así cada pieza es lo bastante grande para el dedo. Los montantes son la
+          única pieza estrecha, y por eso también se pueden abrir desde la lista de piezas con daño.
+          Al tocar una pieza, el cursor va directo al número de impactos para escribir sin más toques.
+        </p>
+      </div>
 
       <div class="hallazgo grave">
         <span class="sev grave">Error corregido el 15/12/2026</span>
@@ -997,11 +1035,11 @@ npm start    # http://localhost:8080</code></pre>
 
       <div class="hallazgo info">
         <span class="sev info">Decisión</span>
-        <h3>El asistente propone y las reparaciones mandan</h3>
+        <h3>La tabla propone y el precio a mano manda</h3>
         <p>
-          El precio de la tabla no va directo al total: se añade como una línea que se puede
-          retocar, porque en PDR cada coche tiene sus particularidades. Para el olvido más fácil
-          (calcular y no añadir), el desglose lo avisa y al crear se pregunta.
+          Cada pieza toma el precio de su tabla, pero se puede escribir otro, porque en PDR cada
+          coche tiene sus particularidades. Donde la tabla no tiene precio (las X de su tabla, o
+          granizo grande en pieza vertical) la app no se inventa nada: avisa y pide el precio a mano.
         </p>
       </div>
 
@@ -1055,20 +1093,20 @@ npm start    # http://localhost:8080</code></pre>
         <table>
           <thead><tr><th>Pendiente</th><th>Notas</th></tr></thead>
           <tbody>
-            <tr><td>Su tabla de precios real</td><td>Bloqueante para usarla con clientes (<a href="#formula">§03</a>). La puede meter él en Ajustes.</td></tr>
+            <tr><td>Confirmar con él el recargo de aluminio, qué es P.T.P. y la regla entre dos filas</td><td>Ver <a href="#formula">§03</a>. Lo dos primeros se cambian en la app sin tocar código.</td></tr>
             <tr><td>Google Drive: carpeta por coche, hoja con todos los presupuestos y correo desde su Gmail</td><td>Pedido por él y aplazado por ahora (<a href="#copias">§08</a>). Necesita acceso a su cuenta de Google para publicar el script.</td></tr>
             <tr><td>Datos fiscales (NIF, dirección), IVA, validez y condiciones reales</td><td>Los rellena él en Ajustes.</td></tr>
-            <tr><td>Probar en su iPhone</td><td>Sobre todo la cámara, el menú de compartir con PDF y fotos hacia WhatsApp y Mail, y el rebote.</td></tr>
+            <tr><td>Probar en su iPhone</td><td>Sobre todo tocar las piezas, la cámara y compartir el PDF con fotos a WhatsApp y Mail.</td></tr>
             <tr><td>Facturas</td><td>Su app anterior tenía «Presupuesto / Factura». No se ha hecho a propósito: el software de facturación en España tiene que cumplir VeriFactu. Mejor que las facturas las haga su gestor o un programa homologado.</td></tr>
             <tr><td>Estados (aceptado, hecho, cobrado) y firma del cliente</td><td>Ideas propuestas, sin pedir aún.</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        La numeración depende del contador de cada iPhone. Si se usara en dos móviles a la vez,
-        los números se podrían repetir. Para un solo usuario no es un problema. Las fotos ocupan
-        espacio en el iPhone y en la copia JSON: con muchas fotos la copia puede pesar decenas de
-        MB.
+        Las tablas de precios están en <code>js/tablas.js</code> y el repositorio es público, como
+        lo necesita GitHub Pages gratis. Si no quiere que se vean, hay que pasar a un repositorio
+        privado con otro alojamiento. La numeración depende del contador de cada iPhone: con dos
+        móviles a la vez se podría repetir. Las fotos ocupan espacio en el iPhone y en la copia JSON.
       </p>
     </section>
 

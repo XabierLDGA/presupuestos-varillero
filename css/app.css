@@ -172,7 +172,7 @@ select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px 
   display: grid; place-items: center; min-height: var(--alto-toque);
   border: 1px solid var(--linea); border-radius: var(--radio-campo); background: var(--superficie); color: var(--tinta);
 }
-#reparaciones:empty::before { content: 'Usa el asistente o añade una línea a mano.'; display: block; color: var(--tinta-suave); font-size: .87rem; }
+#reparaciones:empty::before { display: block; color: var(--tinta-suave); font-size: .87rem; }
 #reparaciones + .boton-texto { margin-top: 4px; }
 
 .boton-icono svg, .pestanas svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -281,3 +281,53 @@ select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px 
 }
 @keyframes aparecer { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .aviso-flotante { animation: none; } }
+
+/* ── Daños: el coche visto desde arriba, como su plantilla en papel ── */
+.coche { max-width: 280px; margin: 0 auto; }
+.coche svg { display: block; width: 100%; height: auto; overflow: visible; }
+.coche .decorado { fill: #D3D8DD; }
+.coche .decorado.cristal { fill: #B8C4CF; }
+.coche .pieza rect { fill: #F3F5F6; stroke: #8E979F; stroke-width: 1.5; transition: fill .12s; }
+.coche [role="button"] { cursor: pointer; outline: none; }
+.coche .pieza.danada rect { fill: var(--acento); stroke: var(--tinta); }
+.coche .pieza.sel rect { stroke: var(--tinta); stroke-width: 4; }
+.coche .pieza:focus-visible rect { stroke: var(--tinta); stroke-width: 4; stroke-dasharray: 6 4; }
+.coche text { text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: var(--tinta); }
+.coche .num { font-size: 15px; font-weight: 800; }
+.coche .num.estrecha { font-size: 9.5px; }
+.coche.pequeno { max-width: 190px; }
+.coche .precio { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coche .lado { font-size: 15px; font-weight: 800; fill: var(--peligro); }
+@media (prefers-reduced-motion: reduce) { .coche .pieza rect { transition: none; } }
+
+.editor-pieza {
+  margin-top: 10px; padding: 10px 12px 6px;
+  border: 2px solid var(--tinta); border-radius: var(--radio-bloque);
+  background: #F7F8F9;
+}
+.editor-cabecera { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.editor-cabecera strong { flex: 1; min-width: 0; font-size: 1rem; }
+.editor-cabecera .boton-texto { padding: 6px 4px; font-weight: 700; }
+.insignia {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  min-width: 30px; height: 30px; padding: 0 6px; border-radius: 8px;
+  background: var(--acento); color: var(--tinta); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+.texto-peligro { color: var(--peligro); }
+.editor-pieza .sugerido { margin-top: 6px; }
+
+.piezas-danadas { list-style: none; margin: 10px 0 0; padding: 0; }
+.piezas-danadas:empty { display: none; }
+.piezas-danadas button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--alto-toque);
+  padding: 7px 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--tinta); text-align: left;
+}
+.piezas-danadas button[aria-current] { margin: 0 -8px; padding: 7px 8px; width: calc(100% + 16px); border-radius: var(--radio-campo); background: #F3F5F6; }
+.pd-texto { flex: 1; min-width: 0; font-weight: 600; }
+.pd-texto small { display: block; font-weight: 400; color: var(--tinta-suave); font-size: .8rem; }
+.pd-precio { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.segmentos.tres { grid-template-columns: repeat(3, 1fr); margin-bottom: 8px; }
+.segmentos.tres span { font-size: .82rem; }
+input[type="date"] { min-height: var(--alto-toque); text-align: left; }
+#reparaciones:empty::before { content: 'Para lo que no sea una pieza del coche.'; }

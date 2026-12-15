@@ -29,7 +29,7 @@ export function generarPDF(p, logo, JsPDF) {
   if (logo) {
     try {
       const props = doc.getImageProperties(logo);
-      const alto = Math.min(22, (props.height / props.width) * 50);
+      const alto = Math.min(30, (props.height / props.width) * 60);
       const anchoLogo = (props.width / props.height) * alto;
       doc.addImage(logo, 'JPEG', M, yIzq, anchoLogo, alto);
       yIzq += alto + 4;

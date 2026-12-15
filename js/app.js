@@ -8,7 +8,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.1.4';
+const VERSION_APP = '0.2.0';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', logo: '',
@@ -438,8 +438,25 @@ function ir() {
 
 // ════════════════════════════ Arranque ════════════════════════════
 
+/** Primera vez que se abre la app: datos de serie del negocio (luego se cambian en Ajustes). */
+async function datosDeSerie() {
+  const empresa = { ...EMPRESA_DEFECTO, nombre: 'Varilleros Silvestre' };
+  try {
+    const blob = await (await fetch('assets/logo.jpg')).blob();
+    empresa.logo = await new Promise((ok, mal) => {
+      const lector = new FileReader();
+      lector.onload = () => ok(lector.result);
+      lector.onerror = () => mal(lector.error);
+      lector.readAsDataURL(blob);
+    });
+  } catch { /* sin logo de serie: se puede elegir en Ajustes */ }
+  await db.guardarAjuste('empresa', empresa);
+  return empresa;
+}
+
 async function iniciar() {
-  estado.empresa = { ...EMPRESA_DEFECTO, ...(await db.leerAjuste('empresa')) };
+  const guardada = await db.leerAjuste('empresa');
+  estado.empresa = { ...EMPRESA_DEFECTO, ...(guardada ?? (await datosDeSerie())) };
   estado.tarifas = { ...tarifasPorDefecto(), ...(await db.leerAjuste('tarifas')) };
 
   pintarCamposTrabajo();

@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra sin conexión.
 // ⚠ Al publicar cambios, sube VERSION para que los móviles descarguen lo nuevo.
-const VERSION = 'v0.1.4';
+const VERSION = 'v0.2.0';
 const CACHE = `presupuestos-${VERSION}`;
 
 const FICHEROS = [
@@ -19,6 +19,7 @@ const FICHEROS = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'assets/logo.jpg',
 ];
 
 self.addEventListener('install', (e) => {

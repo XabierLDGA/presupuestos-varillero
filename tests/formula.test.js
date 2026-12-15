@@ -108,3 +108,23 @@ test('sin daños ni líneas avisa de por dónde empezar', () => {
   assert.deepEqual(r.lineas, []);
   assert.equal(r.avisos.length, 1);
 });
+
+test('varios diámetros en una pieza: cada grupo con su fila y se suman', () => {
+  // aleta con 2 golpes de 1-3 cm (90 €) y 2 de 3-5 cm (150 €)
+  const d = { tipo: 'parking', grupos: [{ impactos: 2, col: 0 }, { impactos: 2, col: 1 }] };
+  const r = precioPieza(d, t);
+  assert.equal(r.precio, 240);
+  assert.deepEqual(r.grupos.map((g) => g.precio), [90, 150]);
+  assert.equal(conceptoPieza('1', d, t), 'Aleta delantera derecha: 2 golpes de 1-3 cm y 2 golpes de 3-5 cm');
+  const c = calcular({ piezas: { 1: d } }, t);
+  assert.equal(c.lineas[0].importe, 240);
+  assert.equal(c.lineas[0].impactos, 4);
+  assert.equal(c.lineas[0].diametro, 'Varios');
+  assert.equal(c.lineas[0].grupos.length, 2);
+});
+
+test('una pieza guardada antes de la 0.6 (impactos y col sueltos) sigue valiendo', () => {
+  const r = precioPieza({ tipo: 'granizo', orientacion: 'horizontal', impactos: 130, col: 4 }, t);
+  assert.equal(r.precio, 1000);
+  assert.equal(r.fila, 130);
+});

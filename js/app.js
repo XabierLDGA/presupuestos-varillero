@@ -3,7 +3,7 @@
 
 import {
   TIPOS, ORIENTACIONES, TABLAS, TARIFAS, VERSION_FORMULA,
-  tarifasPorDefecto, tablaDe, pieza, calcular,
+  tarifasPorDefecto, tablaDe, pieza, gruposDe, calcular,
 } from './formula.js';
 import { svgCoche } from './coche.js';
 import { totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
@@ -12,7 +12,7 @@ import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.5.3';
+const VERSION_APP = '0.6.0';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -103,7 +103,7 @@ const borradorVacio = () => ({
 let borrador = borradorVacio();
 
 const nombrePieza = (id) => pieza(id)?.nombre ?? id;
-const conDano = (d) => d && (aNumero(d.impactos) > 0 || (d.precio !== '' && d.precio != null));
+const conDano = (d) => d && (gruposDe(d).some((g) => aNumero(g.impactos) > 0) || (d.precio !== '' && d.precio != null));
 
 function pintarOpcionesFijas() {
   $('#segmentos-tipo').innerHTML = TIPOS.map((o) => `
@@ -118,9 +118,9 @@ function pintarOpcionesFijas() {
 function sincronizarEditor() {
   const f = $('#form-calcular').elements;
   const tipo = f['p.tipo'].value || 'granizo';
-  const select = $('#select-diametro');
-  if (select.dataset.tipo !== tipo) {
-    const columnas = tablaDe({ tipo, orientacion: 'horizontal' }, tarifasDe(borrador)).columnas;
+  const columnas = tablaDe({ tipo, orientacion: 'horizontal' }, tarifasDe(borrador)).columnas;
+  for (const select of $$('#grupos-pieza .g-col')) {
+    if (select.dataset.tipo === tipo) continue;
     const previa = Number(select.value) || 0;
     select.innerHTML = columnas.map((c, i) => `<option value="${i}">${html(c)}</option>`).join('');
     select.value = String(Math.min(previa, columnas.length - 1));
@@ -130,12 +130,25 @@ function sincronizarEditor() {
   $('#etiqueta-impactos').textContent = tipo === 'parking' ? 'Golpes' : 'Impactos';
 }
 
+/** Una fila de la ficha: impactos y diámetro de un grupo (el precio se pinta en recalcular). */
+function filaGrupo(g = {}) {
+  const div = document.createElement('div');
+  div.className = 'grupo';
+  div.innerHTML = `
+    <input class="g-impactos" inputmode="numeric" pattern="[0-9]*" aria-label="Número de impactos" value="${html(g.impactos ?? '')}">
+    <select class="g-col" aria-label="Diámetro"></select>
+    <output class="g-precio"></output>
+    <button type="button" class="boton-icono g-quitar" aria-label="Quitar este diámetro">${ICONO_QUITAR}</button>`;
+  return div;
+}
+
 function leerEditor() {
   const f = $('#form-calcular').elements;
   return {
     tipo: f['p.tipo'].value || 'granizo',
-    impactos: f['p.impactos'].value.trim(),
-    col: Number(f['p.col'].value) || 0,
+    grupos: $$('#grupos-pieza .grupo').map((fila) => ({
+      impactos: $('.g-impactos', fila).value.trim(), col: Number($('.g-col', fila).value) || 0,
+    })),
     orientacion: f['p.orientacion'].value || 'horizontal',
     aluminio: f['p.aluminio'].checked,
     precio: f['p.precio'].value.trim(),
@@ -161,7 +174,8 @@ function leerCalculadora() {
   let { ultimo } = borrador;
   if (borrador.seleccionada) {
     piezas[borrador.seleccionada] = leerEditor();
-    ultimo = { tipo: piezas[borrador.seleccionada].tipo, col: piezas[borrador.seleccionada].col };
+    const sel = piezas[borrador.seleccionada];
+    ultimo = { tipo: sel.tipo, col: sel.grupos.at(-1)?.col ?? 0 };
   }
   return {
     ...borrador,
@@ -189,14 +203,14 @@ function rellenarEditor() {
   $('#ayuda-coche').textContent = id ? 'Toca otra pieza para pasar a ella.' : 'Toca la pieza dañada.';
   if (!id) return;
   const d = borrador.piezas[id] ?? {
-    tipo: borrador.ultimo.tipo, impactos: '', col: borrador.ultimo.col,
+    tipo: borrador.ultimo.tipo, grupos: [{ impactos: '', col: borrador.ultimo.col }],
     orientacion: pieza(id).orientacion, aluminio: false, precio: '',
   };
   const f = $('#form-calcular').elements;
   f['p.tipo'].value = d.tipo;
+  $('#grupos-pieza').replaceChildren(...gruposDe(d).map(filaGrupo));
   sincronizarEditor();
-  f['p.col'].value = String(d.col);
-  f['p.impactos'].value = d.impactos;
+  gruposDe(d).forEach((g, i) => { $$('#grupos-pieza .g-col')[i].value = String(g.col ?? 0); });
   f['p.orientacion'].value = d.orientacion;
   f['p.aluminio'].checked = Boolean(d.aluminio);
   f['p.precio'].value = aTexto(d.precio);
@@ -247,7 +261,6 @@ function rellenarCalculadora(b) {
   f.descuentoPct.value = aTexto(borrador.descuentoPct);
   f.notas.value = borrador.notas ?? '';
   $('#reparaciones').replaceChildren(...borrador.otras.map(filaReparacion));
-  $('#select-diametro').dataset.tipo = '';
   rellenarEditor();
   pintarModoEdicion();
   recalcular();
@@ -261,7 +274,8 @@ function calcularTodo(b) {
   const tarifas = tarifasDe(b);
   const ivaPct = b.ivaPct ?? estado.empresa.ivaPct;
   const piezas = Object.fromEntries(Object.entries(b.piezas).map(([id, d]) => [id, {
-    ...d, impactos: aNumero(d.impactos), precio: d.precio === '' || d.precio == null ? null : aNumero(d.precio),
+    ...d, grupos: gruposDe(d).map((g) => ({ impactos: aNumero(g.impactos), col: g.col })),
+    precio: d.precio === '' || d.precio == null ? null : aNumero(d.precio),
   }]));
   const r = calcular({
     piezas,
@@ -300,7 +314,7 @@ function recalcular() {
   $('#piezas-danadas').innerHTML = conDanos.map((l) => `
     <li><button type="button" data-pieza="${l.pieza}"${l.pieza === borrador.seleccionada ? ' aria-current="true"' : ''}>
       <span class="insignia">${html(l.pieza)}</span>
-      <span class="pd-texto">${html(nombrePieza(l.pieza))}<small>${l.impactos ? `${l.impactos} × ${html(l.diametro)}` : 'Precio a mano'}${l.aluminio ? ', aluminio' : ''}</small></span>
+      <span class="pd-texto">${html(nombrePieza(l.pieza))}<small>${l.grupos ? l.grupos.map((g) => `${g.impactos} × ${html(g.diametro)}`).join(' + ') : l.impactos ? `${l.impactos} × ${html(l.diametro)}` : 'Precio a mano'}${l.aluminio ? ', aluminio' : ''}</small></span>
       <span class="pd-precio">${euros(l.importe)}</span>
     </button></li>`).join('');
 
@@ -310,6 +324,12 @@ function recalcular() {
     const r = c.porPieza[id] ?? { precioTabla: 0, avisos: [] };
     const d = borrador.piezas[id];
     $('#precio-tabla').value = euros(r.precioTabla);
+    const filas = $$('#grupos-pieza .grupo');
+    filas.forEach((fila, i) => {
+      const g = r.grupos?.[i];
+      $('.g-precio', fila).value = g?.impactos > 0 && !g.sinPrecio ? euros(g.precio) : '';
+      $('.g-quitar', fila).hidden = filas.length === 1;
+    });
     $('#explica-precio').textContent = r.fila
       ? `Según tu tabla (fila de ${r.fila}${d.tipo === 'parking' ? ' golpes' : ' impactos'})`
       : 'Según tu tabla';
@@ -744,6 +764,19 @@ async function iniciar() {
   $('#piezas-danadas').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pieza]');
     if (b) seleccionarPieza(b.dataset.pieza);
+  });
+  $('#boton-anadir-grupo').addEventListener('click', () => {
+    const ultimaCol = $$('#grupos-pieza .g-col').at(-1)?.value ?? 0;
+    const fila = filaGrupo({ impactos: '', col: ultimaCol });
+    $('#grupos-pieza').append(fila);
+    sincronizarEditor();
+    $('.g-col', fila).value = String(Math.min(Number(ultimaCol) + 1, $('.g-col', fila).options.length - 1));
+    $('.g-impactos', fila).focus();
+    recalcular();
+  });
+  $('#grupos-pieza').addEventListener('click', (e) => {
+    const boton = e.target.closest('.g-quitar');
+    if (boton) { boton.closest('.grupo').replaceWith(); recalcular(); }
   });
   $('#boton-listo-pieza').addEventListener('click', () => {
     seleccionarPieza(null);

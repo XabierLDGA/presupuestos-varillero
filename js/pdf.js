@@ -118,6 +118,14 @@ export function generarPDF(p, logo, JsPDF) {
         if (l.impactos) doc.text(String(l.impactos), colT.impactos, yt - 2, { align: 'right' });
         if (l.diametro) doc.text(l.diametro, colT.diametro, yt - 2, { align: 'right' });
         doc.setFont('helvetica', 'bold').text(euros(l.importe), colT.precio, yt - 2, { align: 'right' });
+        // Varios diámetros en la misma pieza: una subfila por diámetro, con su precio.
+        doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...SUAVE);
+        for (const g of l.grupos ?? []) {
+          yt += altoFila - 1.6;
+          doc.text(String(g.impactos), colT.impactos, yt - 2, { align: 'right' });
+          doc.text(g.diametro, colT.diametro, yt - 2, { align: 'right' });
+          doc.text(euros(g.precio), colT.precio, yt - 2, { align: 'right' });
+        }
       }
       doc.setDrawColor(...LINEA).setLineWidth(0.2).line(xT, yt, xDer, yt);
     }

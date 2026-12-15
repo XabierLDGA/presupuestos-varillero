@@ -88,12 +88,18 @@ export function tablaDe({ tipo, orientacion }, t) {
 
 const columnaValida = (tabla, col) => Math.min(Math.max(0, Math.round(Number(col)) || 0), tabla.columnas.length - 1);
 
+/** Grupos de impactos de una pieza. Las piezas de antes de la 0.6 tienen impactos y col sueltos. */
+export function gruposDe(d) {
+  if (Array.isArray(d?.grupos) && d.grupos.length) return d.grupos;
+  return [{ impactos: d?.impactos ?? '', col: d?.col ?? 0 }];
+}
+
 /**
- * Precio de una pieza según su tabla.
+ * Precio de un grupo de impactos del mismo diámetro según su tabla.
  * @param {{tipo:string, impactos:number, col:number, orientacion?:string, aluminio?:boolean}} d
  * @returns {{precio:number, avisos:string[], fila?:number, sinPrecio?:boolean}}
  */
-export function precioPieza({ tipo = 'granizo', impactos, col = 0, orientacion = 'horizontal', aluminio = false }, t) {
+export function precioGrupo({ tipo = 'granizo', impactos, col = 0, orientacion = 'horizontal', aluminio = false }, t) {
   const n = Math.round(Number(impactos));
   if (!(n > 0)) return { precio: 0, avisos: [] };
   const tabla = tablaDe({ tipo, orientacion }, t);
@@ -114,6 +120,26 @@ export function precioPieza({ tipo = 'granizo', impactos, col = 0, orientacion =
   return { precio: redondear(Number(base) * (1 + recargo / 100)), avisos, fila: tabla.filas[fila] };
 }
 
+/**
+ * Precio de una pieza: la suma de sus grupos (cada diámetro con su fila de la tabla).
+ * @returns {{precio:number, avisos:string[], grupos:object[], fila?:number, sinPrecio?:boolean}}
+ */
+export function precioPieza(d, t) {
+  const grupos = gruposDe(d).map((g) => ({
+    ...precioGrupo({ ...d, impactos: g.impactos, col: g.col }, t),
+    impactos: Math.round(Number(g.impactos)) || 0,
+    diametro: diametroDe({ ...d, col: g.col }, t),
+  }));
+  const conDatos = grupos.filter((g) => g.impactos > 0);
+  return {
+    precio: redondear(grupos.reduce((s, g) => s + g.precio, 0)),
+    avisos: grupos.flatMap((g) => g.avisos),
+    grupos,
+    fila: conDatos.length === 1 ? conDatos[0].fila : undefined,
+    sinPrecio: grupos.some((g) => g.sinPrecio) || undefined,
+  };
+}
+
 export function diametroDe(d, t) {
   const tabla = tablaDe(d, t);
   return tabla.columnas[columnaValida(tabla, d.col)];
@@ -121,11 +147,13 @@ export function diametroDe(d, t) {
 
 export function conceptoPieza(id, d, t) {
   const p = pieza(id);
-  const n = Math.round(Number(d.impactos));
   const alu = d.aluminio ? ' (aluminio)' : '';
-  if (!(n > 0)) return `${p.nombre}${alu}`;
-  const que = d.tipo === 'parking' ? (n === 1 ? 'golpe' : 'golpes') : (n === 1 ? 'impacto' : 'impactos');
-  return `${p.nombre}: ${n} ${que} de ${diametroDe(d, t)}${alu}`;
+  const partes = gruposDe(d).filter((g) => Math.round(Number(g.impactos)) > 0).map((g) => {
+    const n = Math.round(Number(g.impactos));
+    const que = d.tipo === 'parking' ? (n === 1 ? 'golpe' : 'golpes') : (n === 1 ? 'impacto' : 'impactos');
+    return `${n} ${que} de ${diametroDe({ ...d, col: g.col }, t)}`;
+  });
+  return partes.length ? `${p.nombre}: ${partes.join(' y ')}${alu}` : `${p.nombre}${alu}`;
 }
 
 /**
@@ -153,11 +181,15 @@ export function calcular({ piezas = {}, otras = [], suplementos = {}, descuentoP
     const manual = d.precio != null && d.precio !== '' && Number.isFinite(Number(d.precio)) ? Number(d.precio) : null;
     const precio = manual ?? tabla.precio;
     porPieza[p.id] = { ...tabla, precio, precioTabla: tabla.precio, manual: manual != null };
-    const n = Math.round(Number(d.impactos));
+    const grupos = tabla.grupos.filter((g) => g.impactos > 0);
+    const n = grupos.reduce((s, g) => s + g.impactos, 0);
     if (!(n > 0) && manual == null) continue;
     if (manual == null) avisos.push(...tabla.avisos.map((a) => `${p.id}, ${p.nombre}: ${a}`));
     lineas.push(linea(conceptoPieza(p.id, d, t), precio, {
-      pieza: p.id, impactos: n > 0 ? n : '', diametro: n > 0 ? diametroDe(d, t) : '', aluminio: Boolean(d.aluminio),
+      pieza: p.id, impactos: n > 0 ? n : '',
+      diametro: grupos.length === 1 ? grupos[0].diametro : grupos.length > 1 ? 'Varios' : '',
+      aluminio: Boolean(d.aluminio),
+      ...(grupos.length > 1 ? { grupos: grupos.map((g) => ({ impactos: g.impactos, diametro: g.diametro, precio: g.precio })) } : {}),
     }));
   }
   const sumaPiezas = lineas.reduce((s, l) => s + l.importe, 0);

@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.5.3</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.6.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -529,7 +529,7 @@
         </div>
         <div>
           <dt>Cobertura</dt>
-          <dd>21 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
+          <dd>23 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
         </div>
       </dl>
     </header>
@@ -610,7 +610,8 @@
       <p>
         En <strong>Daños</strong> está el coche visto desde arriba con los laterales abiertos, como
         en su plantilla: <strong>I</strong> a la izquierda y <strong>D</strong> a la derecha. Al tocar
-        una pieza se abre debajo su ficha y la pantalla se desplaza para dejarla centrada: tipo de daño (granizo o parking), nº de impactos, diámetro, si la pieza es
+        una pieza se abre debajo su ficha y la pantalla se desplaza para dejarla centrada: tipo de daño (granizo o parking), una o varias filas de nº de impactos y diámetro (con
+        <em>+ Añadir otro diámetro</em>, para cuando en la misma pieza hay golpes de varios tamaños), si la pieza es
         horizontal o vertical (viene puesto según la pieza), aluminio y, si hace falta, un precio a
         mano que manda sobre la tabla. La pieza se pinta en naranja con su precio y aparece en la
         lista de debajo. Para pasar a otra pieza basta con tocarla. Lo que no es una pieza va en
@@ -654,6 +655,7 @@
       <ol>
         <li><strong>Cada pieza</strong> con daño usa la tabla de su tipo: granizo horizontal, granizo vertical o parking. La fila es la primera que cubre el nº de impactos; si cae entre dos filas se usa la siguiente (11 impactos en horizontal: fila de 13). La columna es el diámetro.</li>
         <li>Si la casilla está vacía (las <em>X</em> de su tabla, o donde la tabla ya no sigue), la pieza queda a 0 € con un aviso para ponerla a mano. Si hay más impactos que la última fila, se usa la última y también avisa.</li>
+        <li><strong>Varios diámetros en la misma pieza</strong> (desde la 0.6.0, lo pidió él: «puede haber 4 bultos en la aleta, pero no todos del mismo diámetro»): cada grupo de impactos de un mismo diámetro usa su propia fila y columna, y el precio de la pieza es la suma. Por ejemplo, 4 golpes de 3-5 cm (260 €) y 2 de 1-3 cm (90 €) = 350 €.</li>
         <li><strong>Aluminio:</strong> suma un % al precio de la tabla en esa pieza.</li>
         <li><strong>Precio a mano:</strong> si se escribe, manda sobre la tabla.</li>
         <li><strong>Desmontaje</strong> (importe) y <strong>otros conceptos</strong> (líneas a mano).</li>
@@ -758,14 +760,16 @@
   creado, modificado,                          // ISO
   cliente: { nombre, telefono, email, nif, direccion },
   vehiculo: { modelo, matricula, bastidor, color, aseguradora, fechaReparacion },
-  piezas: { "10": { tipo: "granizo", impactos: "130", col: 4,
-                    orientacion: "horizontal", aluminio: false, precio: "" } },
+  piezas: { "1": { tipo: "parking", orientacion: "vertical", aluminio: false, precio: "",
+                   grupos: [{ impactos: "4", col: 1 }, { impactos: "2", col: 0 }] } },
+                   // antes de la 0.6: impactos y col sueltos (se leen como un solo grupo)
   otras: [{ concepto, precio }],               // líneas a mano
   suplementos: { urgencia, desplazamiento, desmontaje, pintura },
   descuentoPct,                                // P.T.P.
   notas, fotos: ["data:image/jpeg;base64,…"],  // 1280 px máx., JPEG 72 %
   lineas: [{ concepto, cantidad, unidad, precio, importe,
-             pieza, impactos, diametro, aluminio }],   // las 4 últimas, solo en piezas
+             pieza, impactos, diametro, aluminio,      // solo en piezas
+             grupos: [{ impactos, diametro, precio }] }],  // solo con varios diámetros
   ivaPct, base, iva, total,
   condiciones, empresa,                        // foto de los ajustes del día (sin logo)
   formula: "pdr-escuela-1", tarifas            // con qué se calculó
@@ -796,7 +800,7 @@
       <ul>
         <li><strong>Cabecera:</strong> logo, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja naranja.</li>
         <li><strong>Datos</strong> en dos columnas con raya debajo, como los casilleros de su plantilla: a la izquierda, el vehículo (matrícula, bastidor, marca y modelo, color, fecha de reparación); a la derecha, el cliente (nombre, NIF, teléfono, correo, dirección) y la aseguradora. Solo salen los que tienen algo escrito.</li>
-        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en naranja, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel.</li>
+        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en naranja, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel. Una pieza con varios diámetros sale con el total de impactos, «Varios» y su precio total, y debajo una subfila más pequeña por diámetro con sus impactos y su precio.</li>
         <li><strong>Otros conceptos:</strong> líneas a mano, descuento P.T.P. y suplementos.</li>
         <li><strong>Subtotal, IVA y total</strong>, las <strong>notas</strong> y las <strong>condiciones</strong>.</li>
         <li><strong>Fotos del daño</strong> en páginas aparte, dos por fila.</li>
@@ -967,8 +971,8 @@ npm start    # http://localhost:8080</code></pre>
           <thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
           <tbody>
             <tr><td>Transcripción de las tablas: mismas filas y columnas que el original, y ninguna columna ni fila baja de precio (así se cazan las erratas al copiar)</td><td><span class="pill ok">Correcto</span></td></tr>
-            <tr><td>21 tests unitarios (<code>npm test</code>): ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
-            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm = 260 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.498,75 € + 21 % = 1.813,49 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
+            <tr><td>23 tests unitarios (<code>npm test</code>): varios diámetros en una pieza y piezas guardadas antes de la 0.6; ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
+            <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm (260 €) y otro diámetro, 2 de 1-3 cm (90 €) = 350 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, buscar y las tres tablas en Ajustes. Total esperado y obtenido: 1.579,75 € + 21 % = 1.911,50 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos, también en los montantes (en vertical)</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Teclado (Edge sin ventana con pantalla táctil emulada): al enfocar un campo se ocultan las dos barras, al pasar a otro campo no parpadean, al cerrar vuelven, y con un interruptor no se ocultan</td><td><span class="pill ok">Correcto</span></td></tr>

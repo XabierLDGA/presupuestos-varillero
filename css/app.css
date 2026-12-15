@@ -335,3 +335,14 @@ body.con-teclado .barra-total, body.con-teclado .pestanas { display: none; }
 .segmentos.tres span { font-size: .82rem; }
 input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 #reparaciones:empty::before { content: 'Para lo que no sea una pieza del coche.'; }
+
+/* ── Grupos de impactos de una pieza (varios diámetros) ── */
+.grupos-cabecera, .grupo { display: grid; grid-template-columns: 68px 1fr 76px 40px; gap: 6px; align-items: center; }
+.grupos-cabecera { margin-bottom: 4px; font-size: .78rem; font-weight: 600; color: var(--tinta-suave); }
+.grupos-cabecera span:nth-child(3) { text-align: right; }
+.grupo { margin-bottom: 6px; }
+.grupo .g-impactos { padding: 9px 8px; text-align: center; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.grupo .g-precio { text-align: right; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grupo .boton-icono { min-height: 40px; }
+.grupo .g-quitar[hidden] { display: grid !important; visibility: hidden; }
+#boton-anadir-grupo { margin-bottom: 4px; }

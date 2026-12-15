@@ -1,56 +1,70 @@
-// Tests de la fórmula PROVISIONAL. Cuando tengamos la fórmula real,
-// se sustituyen estos casos por los de un presupuesto suyo hecho a mano.
+// Tests de la fórmula de PDR (desabollado sin pintura).
+// La tabla de serie es PROVISIONAL: cuando tengamos la suya, se cambian los
+// números de estos casos por los de su tabla.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMPOS, TARIFAS, tarifasPorDefecto, calcular } from '../js/formula.js';
+import { tarifasPorDefecto, precioReparacion, conceptoReparacion, calcular, TAMANOS } from '../js/formula.js';
 
-const tarifas = { precioGolpe: 2, diametroReferencia: 10, precioKm: 0.5, importeMinimo: 0 };
+const t = tarifasPorDefecto();
 
-test('cada campo y cada tarifa tiene id, etiqueta y valor por defecto', () => {
-  for (const c of [...CAMPOS, ...TARIFAS]) {
-    assert.ok(c.id && c.etiqueta, `falta id o etiqueta en ${JSON.stringify(c)}`);
-    assert.ok('defecto' in c, `falta defecto en ${c.id}`);
-  }
+test('la tabla de serie tiene una fila de precios por tramo y una columna por tamaño', () => {
+  assert.equal(t.tabla.precios.length, t.tabla.filas.length);
+  for (const fila of t.tabla.precios) assert.equal(fila.length, TAMANOS.length);
 });
 
-test('tarifasPorDefecto devuelve un objeto id → valor', () => {
-  const t = tarifasPorDefecto();
-  for (const tarifa of TARIFAS) assert.equal(t[tarifa.id], tarifa.defecto);
+test('tarifasPorDefecto devuelve una copia nueva cada vez', () => {
+  const a = tarifasPorDefecto();
+  a.tabla.precios[0][0] = 999;
+  assert.notEqual(tarifasPorDefecto().tabla.precios[0][0], 999);
 });
 
-test('golpes al diámetro de referencia cuestan golpes × precio por golpe', () => {
-  const r = calcular({ golpes: 30, diametro: 10, km: 0 }, tarifas);
-  assert.equal(r.lineas.length, 1);
-  assert.equal(r.lineas[0].importe, 60);
+test('coincide con los ejemplos del vídeo de su app', () => {
+  const h = (abolladuras, tamano) => precioReparacion({ abolladuras, tamano, orientacion: 'horizontal' }, t).precio;
+  assert.equal(h(1, 10), 30);
+  assert.equal(h(130, 10), 260);
+  assert.equal(h(130, 50), 1000);
 });
 
-test('el precio por golpe escala con el diámetro', () => {
-  const r = calcular({ golpes: 10, diametro: 15, km: 0 }, tarifas);
-  assert.equal(r.lineas[0].precio, 3);
-  assert.equal(r.lineas[0].importe, 30);
+test('busca el primer tramo que cubre el número de abolladuras', () => {
+  const tabla = { filas: [5, 10], tamanos: [10, 20], precios: [[30, 50], [45, 70]] };
+  const p = (abolladuras, tamano) => precioReparacion({ abolladuras, tamano, orientacion: 'horizontal' }, { ...t, tabla }).precio;
+  assert.equal(p(5, 10), 30);
+  assert.equal(p(6, 10), 45);
+  assert.equal(p(10, 20), 70);
 });
 
-test('el desplazamiento añade una línea por km', () => {
-  const r = calcular({ golpes: 10, diametro: 10, km: 40 }, tarifas);
-  assert.equal(r.lineas.length, 2);
-  assert.equal(r.lineas[1].importe, 20);
-});
-
-test('si no llega al mínimo, añade una línea de ajuste hasta el mínimo', () => {
-  const r = calcular({ golpes: 5, diametro: 10, km: 0 }, { ...tarifas, importeMinimo: 50 });
-  const suma = r.lineas.reduce((s, l) => s + l.importe, 0);
-  assert.equal(suma, 50);
-  assert.match(r.lineas.at(-1).concepto, /mínimo/i);
-});
-
-test('sin golpes no hay líneas y avisa del dato que falta', () => {
-  const r = calcular({ golpes: 0, diametro: 10, km: 0 }, tarifas);
-  assert.equal(r.lineas.length, 0);
+test('por encima del último tramo usa la última fila y avisa', () => {
+  const r = precioReparacion({ abolladuras: 10_000, tamano: 10, orientacion: 'horizontal' }, t);
+  assert.equal(r.precio, t.tabla.precios.at(-1)[0]);
   assert.ok(r.avisos.length > 0);
 });
 
-test('los importes salen redondeados a céntimos', () => {
-  const r = calcular({ golpes: 3, diametro: 11.1, km: 0 }, { ...tarifas, precioGolpe: 1.1 });
-  const l = r.lineas[0];
-  assert.equal(l.importe, Math.round(l.importe * 100) / 100);
+test('la pieza vertical aplica el recargo en %', () => {
+  const r = precioReparacion({ abolladuras: 1, tamano: 10, orientacion: 'vertical' }, { ...t, recargoVerticalPct: 20 });
+  assert.equal(r.precio, 36);
+});
+
+test('sin abolladuras no hay precio y avisa', () => {
+  const r = precioReparacion({ abolladuras: 0, tamano: 10, orientacion: 'horizontal' }, t);
+  assert.equal(r.precio, 0);
+  assert.ok(r.avisos.length > 0);
+});
+
+test('el concepto lleva pieza, número y tamaño', () => {
+  assert.equal(conceptoReparacion({ pieza: 'Capó', abolladuras: 130, tamano: 50 }), 'Capó: 130 abolladuras de 50 mm');
+  assert.equal(conceptoReparacion({ pieza: '', abolladuras: 1, tamano: 10 }), 'Reparación: 1 abolladura de 10 mm');
+});
+
+test('calcular junta reparaciones y suplementos en líneas', () => {
+  const r = calcular({
+    reparaciones: [{ concepto: 'Capó', precio: 260 }, { concepto: '', precio: 0 }],
+    suplementos: { urgencia: true, desplazamiento: 69, pintura: 0 },
+  }, t);
+  assert.deepEqual(r.lineas.map((l) => [l.concepto, l.importe]), [['Capó', 260], ['Urgencia', 60], ['Desplazamiento', 69]]);
+});
+
+test('sin reparaciones avisa', () => {
+  const r = calcular({ reparaciones: [], suplementos: {} }, t);
+  assert.equal(r.lineas.length, 0);
+  assert.ok(r.avisos.length > 0);
 });

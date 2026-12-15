@@ -36,31 +36,67 @@
       </div>
       <form id="form-calcular" autocomplete="off" novalidate>
         <fieldset class="bloque">
-          <legend>Trabajo</legend>
-          <div id="campos-trabajo"></div>
-        </fieldset>
-
-        <fieldset class="bloque">
-          <legend>Otras líneas</legend>
-          <p class="ayuda">Material, extras o cualquier cosa que no salga en el cálculo.</p>
-          <div id="lineas-extra"></div>
-          <button type="button" class="boton-secundario" id="boton-anadir-linea">Añadir línea</button>
-        </fieldset>
-
-        <fieldset class="bloque">
-          <legend>Cliente</legend>
+          <legend>Cliente y vehículo</legend>
           <label class="campo"><span>Nombre</span>
             <input name="cliente.nombre" autocomplete="off" autocapitalize="words"></label>
           <label class="campo"><span>Teléfono</span>
             <input name="cliente.telefono" type="tel" inputmode="tel"></label>
           <label class="campo"><span>Correo</span>
             <input name="cliente.email" type="email" inputmode="email" autocapitalize="off"></label>
+          <label class="campo"><span>Vehículo</span>
+            <input name="vehiculo.modelo" placeholder="Marca y modelo" autocapitalize="words"></label>
+          <label class="campo"><span>Matrícula</span>
+            <input name="vehiculo.matricula" placeholder="1234 ABC" autocapitalize="characters"></label>
           <label class="campo"><span>NIF</span>
-            <input name="cliente.nif" autocapitalize="characters"></label>
-          <label class="campo apilado"><span>Dirección</span>
-            <textarea name="cliente.direccion" rows="2"></textarea></label>
-          <label class="campo apilado"><span>Descripción del trabajo</span>
-            <textarea name="obra" rows="2" placeholder="Qué se va a hacer y dónde"></textarea></label>
+            <input name="cliente.nif" placeholder="Opcional" autocapitalize="characters"></label>
+        </fieldset>
+
+        <fieldset class="bloque asistente">
+          <legend>Asistente de precio</legend>
+          <label class="campo"><span>Pieza</span>
+            <input name="a.pieza" list="lista-piezas" placeholder="Capó, techo…" autocapitalize="sentences"></label>
+          <datalist id="lista-piezas"></datalist>
+          <label class="campo"><span>Abolladuras</span>
+            <span class="con-unidad"><input name="a.abolladuras" inputmode="numeric" pattern="[0-9]*"><span class="unidad">uds.</span></span></label>
+          <label class="campo"><span>Tamaño</span>
+            <select name="a.tamano" id="select-tamano"></select></label>
+          <div class="campo"><span>Orientación</span>
+            <div class="segmentos" id="segmentos-orientacion" role="radiogroup" aria-label="Orientación de la pieza"></div></div>
+          <div class="sugerido">
+            <span>Precio según tu tabla</span>
+            <output id="precio-sugerido">0,00 €</output>
+          </div>
+          <ul class="avisos-asistente" id="avisos-asistente"></ul>
+          <button type="button" class="boton-secundario ancho" id="boton-anadir-reparacion" disabled>Añadir a reparaciones</button>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Reparaciones</legend>
+          <div id="reparaciones"></div>
+          <button type="button" class="boton-texto" id="boton-anadir-linea">+ Añadir línea a mano</button>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Suplementos</legend>
+          <label class="campo casilla"><span>Urgencia</span>
+            <span class="interruptor"><input type="checkbox" name="s.urgencia"><span id="etiqueta-urgencia"></span></span></label>
+          <label class="campo"><span>Desplazamiento</span>
+            <span class="con-unidad"><input name="s.desplazamiento" inputmode="decimal" placeholder="0"><span class="unidad">€</span></span></label>
+          <label class="campo"><span>Pintura especial</span>
+            <span class="con-unidad"><input name="s.pintura" inputmode="decimal" placeholder="0"><span class="unidad">€</span></span></label>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Fotos del daño</legend>
+          <div class="fotos" id="fotos"></div>
+          <label class="boton-secundario ancho">Añadir fotos<input type="file" id="fotos-fichero" accept="image/*" multiple class="oculto"></label>
+          <p class="ayuda">Se guardan con el presupuesto y salen al final del PDF.</p>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Notas</legend>
+          <label class="campo apilado"><span class="oculto">Notas</span>
+            <textarea name="notas" rows="2" placeholder="Plazo, garantía, lo que haga falta"></textarea></label>
         </fieldset>
 
         <section class="bloque desglose" aria-live="polite">
@@ -74,7 +110,7 @@
     <section id="vista-presupuestos" class="vista" data-titulo="Presupuestos" hidden>
       <div id="aviso-copia" class="aviso" hidden></div>
       <label class="campo apilado buscador"><span class="oculto">Buscar</span>
-        <input id="buscar" type="search" placeholder="Buscar por cliente, número o trabajo" autocomplete="off"></label>
+        <input id="buscar" type="search" placeholder="Buscar por matrícula, cliente o número" autocomplete="off"></label>
       <ul id="lista-presupuestos" class="lista"></ul>
       <p id="lista-vacia" class="vacio" hidden>Aún no hay presupuestos. Crea el primero desde <a href="#/calcular">Calcular</a>.</p>
     </section>
@@ -106,6 +142,8 @@
             <input name="telefono" type="tel" inputmode="tel"></label>
           <label class="campo"><span>Correo</span>
             <input name="email" type="email" inputmode="email" autocapitalize="off"></label>
+          <label class="campo"><span>Instagram</span>
+            <input name="instagram" placeholder="@usuario" autocapitalize="off"></label>
           <div class="campo apilado">
             <span>Logo</span>
             <img id="logo-vista" alt="Tu logo" hidden>
@@ -128,8 +166,10 @@
 
         <fieldset class="bloque">
           <legend>Precios</legend>
-          <p class="ayuda">Los que usa el cálculo. Los cambios valen para los presupuestos nuevos.</p>
+          <p class="ayuda">Tabla de granizo: precio por pieza según cuántas abolladuras tiene (hasta…) y su tamaño. <strong>Los números de serie son de ejemplo</strong>: pon los tuyos. Valen para los presupuestos nuevos.</p>
+          <div class="tabla-precios" id="tabla-precios"></div>
           <div id="campos-tarifas"></div>
+          <button type="button" class="boton-texto" id="boton-tabla-serie">Volver a la tabla de ejemplo</button>
         </fieldset>
       </form>
 

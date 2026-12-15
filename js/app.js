@@ -1,17 +1,20 @@
 // Interfaz: pantallas, formularios y navegación. La fórmula NO está aquí:
 // vive entera en formula.js.
 
-import { CAMPOS, TARIFAS, VERSION_FORMULA, tarifasPorDefecto, calcular } from './formula.js';
-import { redondear, totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
+import {
+  TAMANOS, ORIENTACIONES, PIEZAS, TARIFAS, VERSION_FORMULA,
+  tarifasPorDefecto, precioReparacion, conceptoReparacion, calcular,
+} from './formula.js';
+import { totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
 import * as db from './db.js';
 import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.2.0';
+const VERSION_APP = '0.3.0';
 
 const EMPRESA_DEFECTO = {
-  nombre: '', nif: '', direccion: '', telefono: '', email: '', logo: '',
+  nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
   ivaPct: 21, validezDias: 30,
   condiciones: 'Forma de pago: a convenir.\nPresupuesto sin compromiso. Los trabajos no incluidos se presupuestarán aparte.',
 };
@@ -19,6 +22,7 @@ const EMPRESA_DEFECTO = {
 const estado = {
   empresa: { ...EMPRESA_DEFECTO },
   tarifas: tarifasPorDefecto(),
+  fotos: [],        // fotos del presupuesto que se está escribiendo (dataURL JPEG)
   actual: null,     // presupuesto abierto en el detalle
   copia: null,      // File de la copia, preparado de antemano (iOS exige compartir sin esperas)
   lista: [],
@@ -34,13 +38,13 @@ const aNumero = (s) => {
 };
 const aTexto = (n) => (n === '' || n == null ? '' : String(n).replace('.', ','));
 const html = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONO_QUITAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-function campoNumerico({ nombre, etiqueta, unidad, tipo, valor, ayuda }) {
-  const teclado = tipo === 'entero' ? 'inputmode="numeric" pattern="[0-9]*"' : 'inputmode="decimal"';
+function campoNumerico({ nombre, etiqueta, unidad, valor, ayuda }) {
   return `
     <label class="campo"><span>${html(etiqueta)}</span>
       <span class="con-unidad">
-        <input name="${nombre}" ${teclado} value="${html(aTexto(valor))}" enterkeyhint="next">
+        <input name="${nombre}" inputmode="decimal" value="${html(aTexto(valor))}">
         ${unidad ? `<span class="unidad">${html(unidad)}</span>` : ''}
       </span>
       ${ayuda ? `<small class="ayuda">${html(ayuda)}</small>` : ''}
@@ -56,104 +60,171 @@ function aviso(texto) {
   avisoTimer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
+/** Reduce una imagen y la pasa a JPEG con fondo blanco (pesa poco y jsPDF la incrusta sin problemas). */
+async function reducirImagen(fichero, maximo, calidad) {
+  const url = URL.createObjectURL(fichero);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const escala = Math.min(1, maximo / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = Object.assign(document.createElement('canvas'), {
+      width: Math.round(img.naturalWidth * escala), height: Math.round(img.naturalHeight * escala),
+    });
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', calidad);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 // ════════════════════════════ Calcular ════════════════════════════
 
 const BORRADOR = 'borrador';
 const borradorVacio = () => ({
-  trabajo: Object.fromEntries(CAMPOS.map((c) => [c.id, c.defecto ?? ''])),
-  cliente: { nombre: '', telefono: '', email: '', nif: '', direccion: '' },
-  obra: '',
-  lineasExtra: [],
+  cliente: { nombre: '', telefono: '', email: '', nif: '' },
+  vehiculo: { modelo: '', matricula: '' },
+  asistente: { pieza: '', abolladuras: '', tamano: TAMANOS[0], orientacion: 'horizontal' },
+  reparaciones: [],
+  suplementos: { urgencia: false, desplazamiento: '', pintura: '' },
+  notas: '',
+  // Al editar: id y número del presupuesto, y los precios con los que se hizo.
   editandoId: null, editandoNumero: null, tarifas: null, ivaPct: null,
 });
 
 let borrador = borradorVacio();
 
-function pintarCamposTrabajo() {
-  $('#campos-trabajo').innerHTML = CAMPOS
-    .map((c) => campoNumerico({ nombre: `t.${c.id}`, etiqueta: c.etiqueta, unidad: c.unidad, tipo: c.tipo, ayuda: c.ayuda }))
-    .join('');
+function pintarAsistente() {
+  $('#lista-piezas').innerHTML = PIEZAS.map((p) => `<option value="${html(p)}">`).join('');
+  $('#select-tamano').innerHTML = TAMANOS.map((mm) => `<option value="${mm}">${mm} mm</option>`).join('');
+  $('#segmentos-orientacion').innerHTML = ORIENTACIONES.map((o) => `
+    <label><input type="radio" name="a.orientacion" value="${o.id}"><span>${html(o.etiqueta)}</span></label>`).join('');
 }
 
-function filaLineaExtra(l = {}) {
+function filaReparacion(r = {}) {
   const div = document.createElement('div');
-  div.className = 'linea-extra';
+  div.className = 'reparacion';
   div.innerHTML = `
-    <input class="le-concepto" placeholder="Concepto" aria-label="Concepto" value="${html(l.concepto)}" autocapitalize="sentences">
-    <div class="le-numeros">
-      <span class="con-unidad"><input class="le-cantidad" inputmode="decimal" placeholder="1" aria-label="Cantidad" value="${html(aTexto(l.cantidad))}"><span class="unidad">uds.</span></span>
-      <span class="con-unidad"><input class="le-precio" inputmode="decimal" placeholder="0,00" aria-label="Precio por unidad" value="${html(aTexto(l.precio))}"><span class="unidad">€</span></span>
-      <button type="button" class="le-quitar" aria-label="Quitar línea">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+    <input class="r-concepto" placeholder="Pieza o reparación" aria-label="Concepto" value="${html(r.concepto)}" autocapitalize="sentences">
+    <div class="r-numeros">
+      <span class="con-unidad"><input class="r-precio" inputmode="decimal" placeholder="0,00" aria-label="Precio" value="${html(aTexto(r.precio))}"><span class="unidad">€</span></span>
+      <button type="button" class="boton-icono r-quitar" aria-label="Quitar línea">${ICONO_QUITAR}</button>
     </div>`;
   return div;
 }
 
 function leerCalculadora() {
   const f = $('#form-calcular').elements;
+  const v = (n) => f[n].value.trim();
   return {
     ...borrador,
-    trabajo: Object.fromEntries(CAMPOS.map((c) => [c.id, f[`t.${c.id}`].value])),
-    cliente: Object.fromEntries(Object.keys(borrador.cliente).map((k) => [k, f[`cliente.${k}`].value.trim()])),
-    obra: f.obra.value.trim(),
-    lineasExtra: $$('.linea-extra').map((fila) => ({
-      concepto: $('.le-concepto', fila).value.trim(),
-      cantidad: $('.le-cantidad', fila).value,
-      precio: $('.le-precio', fila).value,
-    })),
+    cliente: { nombre: v('cliente.nombre'), telefono: v('cliente.telefono'), email: v('cliente.email'), nif: v('cliente.nif') },
+    vehiculo: { modelo: v('vehiculo.modelo'), matricula: v('vehiculo.matricula').toUpperCase() },
+    asistente: {
+      pieza: v('a.pieza'), abolladuras: v('a.abolladuras'),
+      tamano: Number(f['a.tamano'].value), orientacion: f['a.orientacion'].value || 'horizontal',
+    },
+    reparaciones: $$('.reparacion').map((fila) => ({ concepto: $('.r-concepto', fila).value.trim(), precio: $('.r-precio', fila).value })),
+    suplementos: { urgencia: f['s.urgencia'].checked, desplazamiento: v('s.desplazamiento'), pintura: v('s.pintura') },
+    notas: v('notas'),
   };
 }
 
 function rellenarCalculadora(b) {
-  borrador = { ...borradorVacio(), ...b };
+  const vacio = borradorVacio();
+  borrador = {
+    ...vacio, ...b,
+    cliente: { ...vacio.cliente, ...b.cliente },
+    vehiculo: { ...vacio.vehiculo, ...b.vehiculo },
+    asistente: { ...vacio.asistente, ...b.asistente },
+    suplementos: { ...vacio.suplementos, ...b.suplementos },
+  };
   const f = $('#form-calcular').elements;
-  for (const c of CAMPOS) f[`t.${c.id}`].value = aTexto(borrador.trabajo[c.id] ?? '');
-  for (const k of Object.keys(borradorVacio().cliente)) f[`cliente.${k}`].value = borrador.cliente?.[k] ?? '';
-  f.obra.value = borrador.obra ?? '';
-  $('#lineas-extra').replaceChildren(...(borrador.lineasExtra ?? []).map(filaLineaExtra));
+  for (const k of Object.keys(vacio.cliente)) f[`cliente.${k}`].value = borrador.cliente[k] ?? '';
+  for (const k of Object.keys(vacio.vehiculo)) f[`vehiculo.${k}`].value = borrador.vehiculo[k] ?? '';
+  f['a.pieza'].value = borrador.asistente.pieza;
+  f['a.abolladuras'].value = borrador.asistente.abolladuras;
+  f['a.tamano'].value = String(borrador.asistente.tamano);
+  f['a.orientacion'].value = borrador.asistente.orientacion;
+  f['s.urgencia'].checked = Boolean(borrador.suplementos.urgencia);
+  f['s.desplazamiento'].value = aTexto(borrador.suplementos.desplazamiento);
+  f['s.pintura'].value = aTexto(borrador.suplementos.pintura);
+  f.notas.value = borrador.notas ?? '';
+  $('#reparaciones').replaceChildren(...borrador.reparaciones.map(filaReparacion));
   pintarModoEdicion();
   recalcular();
 }
 
-/** Aplica la fórmula y suma las líneas manuales y el IVA. */
-function calcularTodo(b) {
-  const tarifas = b.tarifas ?? estado.tarifas;
-  const ivaPct = b.ivaPct ?? estado.empresa.ivaPct;
-  const valores = Object.fromEntries(CAMPOS.map((c) => [c.id, aNumero(b.trabajo[c.id])]));
-  const r = calcular(valores, tarifas);
-  const extra = b.lineasExtra
-    .filter((l) => l.concepto || aNumero(l.precio))
-    .map((l) => {
-      const cantidad = l.cantidad === '' ? 1 : aNumero(l.cantidad);
-      const precio = aNumero(l.precio);
-      return { concepto: l.concepto || 'Otros', cantidad, unidad: '', precio, importe: redondear(cantidad * precio) };
-    });
-  const lineas = [...r.lineas, ...extra];
-  return { lineas, avisos: r.lineas.length ? [] : r.avisos, ivaPct, tarifas, ...totales(lineas, ivaPct) };
+/** Precios con los que se calcula: los del presupuesto si se está editando, si no los actuales. */
+const tarifasDe = (b) => (b.tarifas?.tabla ? b.tarifas : estado.tarifas);
+
+function sugerido(b) {
+  const a = b.asistente;
+  return precioReparacion({ abolladuras: aNumero(a.abolladuras), tamano: a.tamano, orientacion: a.orientacion }, tarifasDe(b));
 }
+
+/** Aplica la fórmula y suma el IVA. */
+function calcularTodo(b) {
+  const tarifas = tarifasDe(b);
+  const ivaPct = b.ivaPct ?? estado.empresa.ivaPct;
+  const r = calcular({
+    reparaciones: b.reparaciones.map((x) => ({ concepto: x.concepto, precio: aNumero(x.precio) })),
+    suplementos: {
+      urgencia: b.suplementos.urgencia,
+      desplazamiento: aNumero(b.suplementos.desplazamiento),
+      pintura: aNumero(b.suplementos.pintura),
+    },
+  }, tarifas);
+  return { lineas: r.lineas, avisos: r.avisos, ivaPct, tarifas, ...totales(r.lineas, ivaPct) };
+}
+
+const lineaHTML = (l) => `
+  <li><span class="concepto">${html(l.concepto)}${l.cantidad !== 1 || l.unidad
+    ? `<small>${numero(l.cantidad)}${l.unidad ? ' ' + html(l.unidad) : ''} × ${euros(l.precio)}</small>` : ''}</span>
+      <span class="importe">${euros(l.importe)}</span></li>`;
 
 function recalcular() {
   borrador = leerCalculadora();
   localStorage.setItem(BORRADOR, JSON.stringify(borrador));
   const c = calcularTodo(borrador);
+  const s = sugerido(borrador);
 
-  const lineas = c.lineas.map((l) => `
-    <li><span class="concepto">${html(l.concepto)}<small>${numero(l.cantidad)}${l.unidad ? ' ' + html(l.unidad) : ''} × ${euros(l.precio)}</small></span>
-        <span class="importe">${euros(l.importe)}</span></li>`).join('');
-  const avisos = c.avisos.map((a) => `<li>${html(a)}</li>`).join('');
+  // Asistente
+  $('#precio-sugerido').value = euros(s.precio);
+  $('#avisos-asistente').innerHTML = borrador.asistente.abolladuras
+    ? s.avisos.map((a) => `<li>${html(a)}</li>`).join('') : '';
+  $('#boton-anadir-reparacion').disabled = !(s.precio > 0);
+  $('#etiqueta-urgencia').textContent = `+${euros(tarifasDe(borrador).urgencia)}`;
 
-  $('#desglose').innerHTML = c.lineas.length
-    ? `<ul class="lineas">${lineas}</ul>
+  // Desglose
+  const pendiente = s.precio > 0
+    ? `<p class="aviso">Tienes ${euros(s.precio)} en el asistente sin añadir a reparaciones.</p>` : '';
+  $('#desglose').innerHTML = pendiente + (c.lineas.length
+    ? `<ul class="lineas">${c.lineas.map(lineaHTML).join('')}</ul>
        <dl class="totales">
          <div><dt>Base imponible</dt><dd>${euros(c.base)}</dd></div>
          <div><dt>IVA ${numero(c.ivaPct)} %</dt><dd>${euros(c.iva)}</dd></div>
          <div class="total"><dt>Total</dt><dd>${euros(c.total)}</dd></div>
        </dl>`
-    : `<ul class="pendiente">${avisos || '<li>Rellena el trabajo o añade una línea.</li>'}</ul>`;
+    : `<ul class="pendiente">${c.avisos.map((a) => `<li>${html(a)}</li>`).join('')}</ul>`);
 
   $('#total-importe').value = euros(c.total);
-  $('#boton-crear').disabled = !c.lineas.length;
+  $('#boton-crear').disabled = !c.lineas.length && !(s.precio > 0);
+}
+
+function anadirReparacion() {
+  const b = leerCalculadora();
+  const s = sugerido(b);
+  if (!(s.precio > 0)) return false;
+  $('#reparaciones').append(filaReparacion({ concepto: conceptoReparacion(b.asistente), precio: s.precio }));
+  const f = $('#form-calcular').elements;
+  f['a.pieza'].value = '';
+  f['a.abolladuras'].value = '';
+  recalcular();
+  return true;
 }
 
 function pintarModoEdicion() {
@@ -164,10 +235,39 @@ function pintarModoEdicion() {
   if (location.hash.startsWith('#/calcular') || !location.hash) $('#titulo').textContent = $('#vista-calcular').dataset.titulo;
 }
 
+// ── Fotos del presupuesto en curso
+function pintarFotos(contenedor = $('#fotos'), fotos = estado.fotos, quitables = true) {
+  contenedor.innerHTML = fotos.map((src, i) => `
+    <figure class="foto">
+      <img src="${src}" alt="Foto ${i + 1}">
+      ${quitables ? `<button type="button" class="foto-quitar" data-i="${i}" aria-label="Quitar foto ${i + 1}">${ICONO_QUITAR}</button>` : ''}
+    </figure>`).join('');
+}
+
+async function anadirFotos(ficheros) {
+  let fallos = 0;
+  for (const f of ficheros) {
+    try { estado.fotos.push(await reducirImagen(f, 1280, 0.72)); } catch { fallos++; }
+  }
+  await db.guardarAjuste('borradorFotos', estado.fotos);
+  pintarFotos();
+  if (fallos) aviso(fallos === 1 ? 'Una foto no se pudo leer' : `${fallos} fotos no se pudieron leer`);
+}
+
+async function ponerFotos(fotos) {
+  estado.fotos = [...fotos];
+  await db.guardarAjuste('borradorFotos', estado.fotos);
+  pintarFotos();
+}
+
 async function crearPresupuesto() {
+  // Precio calculado en el asistente pero sin añadir: el olvido más fácil.
+  const s = sugerido(leerCalculadora());
+  if (s.precio > 0 && confirm(`Hay ${euros(s.precio)} en el asistente sin añadir. ¿Lo añado a reparaciones?`)) anadirReparacion();
+
   const b = leerCalculadora();
   const c = calcularTodo(b);
-  if (!c.lineas.length) return;
+  if (!c.lineas.length) { aviso('Añade al menos una reparación'); return; }
   $('#boton-crear').disabled = true;
 
   try {
@@ -185,9 +285,11 @@ async function crearPresupuesto() {
       creado: previo?.creado ?? ahora.toISOString(),
       modificado: ahora.toISOString(),
       cliente: b.cliente,
-      obra: b.obra,
-      trabajo: b.trabajo,
-      lineasExtra: b.lineasExtra,
+      vehiculo: b.vehiculo,
+      reparaciones: b.reparaciones,
+      suplementos: b.suplementos,
+      notas: b.notas,
+      fotos: [...estado.fotos],
       lineas: c.lineas,
       ivaPct: c.ivaPct,
       base: c.base, iva: c.iva, total: c.total,
@@ -200,6 +302,7 @@ async function crearPresupuesto() {
     if (!previo) db.pedirPersistencia();
 
     localStorage.removeItem(BORRADOR);
+    await ponerFotos([]);
     rellenarCalculadora(borradorVacio());
     location.hash = `#/presupuesto/${p.id}`;
     aviso(previo ? 'Cambios guardados' : `Presupuesto ${p.numero} creado`);
@@ -210,17 +313,24 @@ async function crearPresupuesto() {
   }
 }
 
-function cargarEnCalculadora(p, editar) {
+async function cargarEnCalculadora(p, editar) {
+  // Los presupuestos de antes del cambio a PDR no tienen reparaciones: se toman sus líneas.
+  const reparaciones = p.reparaciones ?? (p.lineas ?? []).map((l) => ({ concepto: l.concepto, precio: l.importe }));
   rellenarCalculadora({
-    trabajo: p.trabajo, cliente: p.cliente, obra: p.obra, lineasExtra: p.lineasExtra,
+    cliente: p.cliente, vehiculo: p.vehiculo, reparaciones,
+    suplementos: p.suplementos, notas: p.notas ?? p.obra ?? '',
     // Al editar se recalcula con los precios e IVA con los que se hizo; al duplicar, con los actuales.
     ...(editar ? { editandoId: p.id, editandoNumero: p.numero, tarifas: p.tarifas, ivaPct: p.ivaPct } : {}),
   });
+  await ponerFotos(editar ? (p.fotos ?? []) : []);
   location.hash = '#/calcular';
   window.scrollTo(0, 0);
 }
 
 // ════════════════════════════ Presupuestos ════════════════════════════
+
+const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s-]+/g, '');
+const vehiculoTexto = (v) => [v?.modelo, v?.matricula].filter(Boolean).join(', ');
 
 async function pintarLista() {
   estado.lista = await db.listarPresupuestos();
@@ -237,17 +347,16 @@ async function pintarLista() {
 function filtrarLista() {
   const q = normalizar($('#buscar').value);
   const visibles = estado.lista.filter((p) =>
-    !q || normalizar(`${p.numero} ${p.cliente?.nombre} ${p.obra}`).includes(q));
+    !q || normalizar(`${p.numero} ${p.cliente?.nombre} ${p.vehiculo?.modelo} ${p.vehiculo?.matricula} ${fechaLegible(p.fecha)}`).includes(q));
   $('#lista-presupuestos').innerHTML = visibles.map((p) => `
     <li><a href="#/presupuesto/${p.id}">
       <span class="lista-cliente">${html(p.cliente?.nombre || 'Sin cliente')}</span>
       <span class="lista-total">${euros(p.total)}</span>
+      ${vehiculoTexto(p.vehiculo) ? `<span class="lista-vehiculo">${html(vehiculoTexto(p.vehiculo))}</span>` : ''}
       <span class="lista-meta">${html(p.numero)}, ${fechaLegible(p.fecha)}</span>
     </a></li>`).join('');
   $('#lista-vacia').hidden = estado.lista.length > 0;
 }
-
-const normalizar = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 // ════════════════════════════ Detalle ════════════════════════════
 
@@ -256,6 +365,7 @@ async function pintarDetalle(id) {
   estado.actual = p ?? null;
   if (!p) { $('#detalle').innerHTML = '<p class="vacio">Este presupuesto ya no existe.</p>'; return; }
   const c = p.cliente ?? {};
+  const notas = p.notas ?? p.obra;
   $('#titulo').textContent = `Nº ${p.numero}`;
   $('#detalle').innerHTML = `
     <div class="bloque">
@@ -264,20 +374,20 @@ async function pintarDetalle(id) {
     </div>
     <div class="bloque">
       <h2>${html(c.nombre || 'Sin cliente')}</h2>
+      ${vehiculoTexto(p.vehiculo) ? `<p class="vehiculo">${html(vehiculoTexto(p.vehiculo))}</p>` : ''}
       ${[c.telefono, c.email, c.nif && 'NIF ' + c.nif, c.direccion].filter(Boolean).map((d) => `<p class="dato">${html(d)}</p>`).join('')}
-      ${p.obra ? `<p class="obra">${html(p.obra)}</p>` : ''}
     </div>
     <div class="bloque">
-      <ul class="lineas">${p.lineas.map((l) => `
-        <li><span class="concepto">${html(l.concepto)}<small>${numero(l.cantidad)}${l.unidad ? ' ' + html(l.unidad) : ''} × ${euros(l.precio)}</small></span>
-            <span class="importe">${euros(l.importe)}</span></li>`).join('')}
-      </ul>
+      <ul class="lineas">${p.lineas.map(lineaHTML).join('')}</ul>
       <dl class="totales">
         <div><dt>Base imponible</dt><dd>${euros(p.base)}</dd></div>
         <div><dt>IVA ${numero(p.ivaPct)} %</dt><dd>${euros(p.iva)}</dd></div>
         <div class="total"><dt>Total</dt><dd>${euros(p.total)}</dd></div>
       </dl>
-    </div>`;
+      ${notas ? `<p class="obra">${html(notas)}</p>` : ''}
+    </div>
+    ${p.fotos?.length ? '<div class="bloque"><h2>Fotos</h2><div class="fotos" id="detalle-fotos"></div></div>' : ''}`;
+  if (p.fotos?.length) pintarFotos($('#detalle-fotos'), p.fotos, false);
 }
 
 function enviarPDF() {
@@ -306,12 +416,26 @@ async function borrarActual() {
 
 // ════════════════════════════ Ajustes ════════════════════════════
 
-const CAMPOS_EMPRESA = ['nombre', 'nif', 'direccion', 'telefono', 'email', 'condiciones'];
+const CAMPOS_EMPRESA = ['nombre', 'nif', 'direccion', 'telefono', 'email', 'instagram', 'condiciones'];
 
 function pintarCamposTarifas() {
   $('#campos-tarifas').innerHTML = TARIFAS
-    .map((t) => campoNumerico({ nombre: `tarifa.${t.id}`, etiqueta: t.etiqueta, unidad: t.unidad, tipo: 'decimal', ayuda: t.ayuda }))
+    .map((t) => campoNumerico({ nombre: `tarifa.${t.id}`, etiqueta: t.etiqueta, unidad: t.unidad, ayuda: t.ayuda }))
     .join('');
+}
+
+function pintarTablaPrecios() {
+  const t = estado.tarifas.tabla;
+  $('#tabla-precios').innerHTML = `
+    <table>
+      <thead><tr><th scope="col">Hasta</th>${t.tamanos.map((mm) => `<th scope="col">${mm} mm</th>`).join('')}</tr></thead>
+      <tbody>${t.filas.map((hasta, i) => `
+        <tr>
+          <th scope="row"><input name="tabla.f.${i}" inputmode="numeric" pattern="[0-9]*" value="${hasta}" aria-label="Fila ${i + 1}: hasta cuántas abolladuras"></th>
+          ${t.precios[i].map((precio, j) => `<td><input name="tabla.p.${i}.${j}" inputmode="decimal" value="${html(aTexto(precio))}" aria-label="Hasta ${hasta} abolladuras de ${t.tamanos[j]} mm, en euros"></td>`).join('')}
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
 }
 
 function rellenarAjustes() {
@@ -320,6 +444,7 @@ function rellenarAjustes() {
   f.ivaPct.value = aTexto(estado.empresa.ivaPct);
   f.validezDias.value = aTexto(estado.empresa.validezDias);
   for (const t of TARIFAS) f[`tarifa.${t.id}`].value = aTexto(estado.tarifas[t.id]);
+  pintarTablaPrecios();
   pintarLogo();
 }
 
@@ -334,10 +459,18 @@ async function guardarAjustes() {
   for (const k of CAMPOS_EMPRESA) estado.empresa[k] = f[k].value.trim();
   estado.empresa.ivaPct = f.ivaPct.value === '' ? EMPRESA_DEFECTO.ivaPct : aNumero(f.ivaPct.value);
   estado.empresa.validezDias = f.validezDias.value === '' ? EMPRESA_DEFECTO.validezDias : Math.round(aNumero(f.validezDias.value));
+  const defecto = tarifasPorDefecto();
   for (const t of TARIFAS) {
     const v = f[`tarifa.${t.id}`].value;
-    estado.tarifas[t.id] = v === '' ? t.defecto : aNumero(v);
+    estado.tarifas[t.id] = v === '' ? defecto[t.id] : aNumero(v);
   }
+  // Tabla: una casilla vacía conserva su valor anterior.
+  const tabla = estado.tarifas.tabla;
+  tabla.filas = tabla.filas.map((h, i) => (f[`tabla.f.${i}`].value === '' ? h : Math.round(aNumero(f[`tabla.f.${i}`].value))));
+  tabla.precios = tabla.precios.map((fila, i) => fila.map((p, j) => {
+    const v = f[`tabla.p.${i}.${j}`].value;
+    return v === '' ? p : aNumero(v);
+  }));
   await Promise.all([db.guardarAjuste('empresa', estado.empresa), db.guardarAjuste('tarifas', estado.tarifas)]);
   recalcular();
 }
@@ -349,29 +482,14 @@ function pintarLogo() {
   $('#boton-quitar-logo').hidden = !estado.empresa.logo;
 }
 
-/** Reduce el logo y lo pasa a JPEG con fondo blanco: pesa poco y jsPDF lo incrusta sin problemas. */
 async function cargarLogo(fichero) {
-  const url = URL.createObjectURL(fichero);
   try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const escala = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
-    const canvas = Object.assign(document.createElement('canvas'), {
-      width: Math.round(img.naturalWidth * escala), height: Math.round(img.naturalHeight * escala),
-    });
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    estado.empresa.logo = canvas.toDataURL('image/jpeg', 0.88);
+    estado.empresa.logo = await reducirImagen(fichero, 800, 0.88);
     await db.guardarAjuste('empresa', estado.empresa);
     pintarLogo();
     aviso('Logo guardado');
   } catch {
     aviso('No se pudo leer esa imagen. Prueba con una foto o un PNG.');
-  } finally {
-    URL.revokeObjectURL(url);
   }
 }
 
@@ -396,12 +514,18 @@ function exportarCopia() {
     .catch((err) => aviso(`No se pudo exportar: ${err.message}`));
 }
 
+async function cargarTarifas() {
+  const guardadas = await db.leerAjuste('tarifas');
+  // Las tarifas de antes del cambio a PDR no tienen tabla: se ignoran.
+  return guardadas?.tabla ? { ...tarifasPorDefecto(), ...guardadas } : tarifasPorDefecto();
+}
+
 async function importar(fichero) {
   if (!confirm('Se añadirán los presupuestos de la copia, y tus datos y precios se cambiarán por los de la copia. ¿Seguir?')) return;
   try {
     const n = await importarCopia(fichero);
     estado.empresa = { ...EMPRESA_DEFECTO, ...(await db.leerAjuste('empresa')) };
-    estado.tarifas = { ...tarifasPorDefecto(), ...(await db.leerAjuste('tarifas')) };
+    estado.tarifas = await cargarTarifas();
     rellenarAjustes();
     recalcular();
     prepararCopia();
@@ -457,33 +581,50 @@ async function datosDeSerie() {
 async function iniciar() {
   const guardada = await db.leerAjuste('empresa');
   estado.empresa = { ...EMPRESA_DEFECTO, ...(guardada ?? (await datosDeSerie())) };
-  estado.tarifas = { ...tarifasPorDefecto(), ...(await db.leerAjuste('tarifas')) };
+  estado.tarifas = await cargarTarifas();
+  estado.fotos = (await db.leerAjuste('borradorFotos')) ?? [];
 
-  pintarCamposTrabajo();
+  pintarAsistente();
   pintarCamposTarifas();
   let guardado = null;
   try { guardado = JSON.parse(localStorage.getItem(BORRADOR)); } catch { /* borrador corrupto: se ignora */ }
-  rellenarCalculadora(guardado ?? borradorVacio());
+  // Un borrador de antes del cambio a PDR no sirve: se empieza de cero.
+  rellenarCalculadora(guardado?.asistente ? guardado : borradorVacio());
+  pintarFotos();
   rellenarAjustes();
   $('#version').textContent = `Versión ${VERSION_APP}, fórmula ${VERSION_FORMULA}`;
 
   // Calcular
   $('#form-calcular').addEventListener('input', recalcular);
+  $('#form-calcular').addEventListener('change', recalcular);
   $('#form-calcular').addEventListener('submit', (e) => e.preventDefault());
+  $('#boton-anadir-reparacion').addEventListener('click', () => { if (anadirReparacion()) aviso('Añadido a reparaciones'); });
   $('#boton-anadir-linea').addEventListener('click', () => {
-    const fila = filaLineaExtra();
-    $('#lineas-extra').append(fila);
-    $('.le-concepto', fila).focus();
+    const fila = filaReparacion();
+    $('#reparaciones').append(fila);
+    $('.r-concepto', fila).focus();
     recalcular();
   });
-  $('#lineas-extra').addEventListener('click', (e) => {
-    const quitar = e.target.closest('.le-quitar');
-    if (quitar) { quitar.closest('.linea-extra').remove(); recalcular(); }
+  $('#reparaciones').addEventListener('click', (e) => {
+    const quitar = e.target.closest('.r-quitar');
+    if (quitar) { quitar.closest('.reparacion').remove(); recalcular(); }
+  });
+  $('#fotos-fichero').addEventListener('change', (e) => {
+    const ficheros = [...e.target.files];
+    e.target.value = '';
+    if (ficheros.length) anadirFotos(ficheros);
+  });
+  $('#fotos').addEventListener('click', (e) => {
+    const quitar = e.target.closest('.foto-quitar');
+    if (!quitar) return;
+    estado.fotos.splice(Number(quitar.dataset.i), 1);
+    ponerFotos(estado.fotos);
   });
   $('#boton-crear').addEventListener('click', crearPresupuesto);
-  $('#boton-vaciar').addEventListener('click', () => {
+  $('#boton-vaciar').addEventListener('click', async () => {
     if (!borrador.editandoId && !confirm('¿Borrar todo lo que has escrito?')) return;
     localStorage.removeItem(BORRADOR);
+    await ponerFotos([]);
     rellenarCalculadora(borradorVacio());
   });
 
@@ -503,6 +644,13 @@ async function iniciar() {
     estado.empresa.logo = '';
     await db.guardarAjuste('empresa', estado.empresa);
     pintarLogo();
+  });
+  $('#boton-tabla-serie').addEventListener('click', async () => {
+    if (!confirm('¿Cambiar tu tabla por la de ejemplo? Se pierden los precios que hayas puesto.')) return;
+    estado.tarifas.tabla = tarifasPorDefecto().tabla;
+    await db.guardarAjuste('tarifas', estado.tarifas);
+    pintarTablaPrecios();
+    recalcular();
   });
   $('#boton-exportar').addEventListener('click', exportarCopia);
   $('#importar-fichero').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importar(f); });

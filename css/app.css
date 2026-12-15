@@ -61,6 +61,7 @@ body[data-vista="calcular"] main { padding-bottom: calc(var(--pestanas) + var(--
   margin: 0 0 8px; padding: 12px;
   border: 0; border-radius: var(--radio-bloque);
   background: var(--superficie);
+  min-width: 0; /* un <fieldset> no encoge por debajo de su contenido sin esto (la tabla de precios ensanchaba la pantalla) */
 }
 .bloque legend, .bloque h2 { margin: 0 0 8px; padding: 0; font-size: 1rem; font-weight: 700; }
 .bloque legend { float: left; width: 100%; } /* evita el hueco raro de <legend> en Safari */
@@ -115,19 +116,88 @@ button, .boton-principal, .boton-secundario, .boton-peligro {
 .boton-peligro { border: 1.5px solid var(--peligro); background: var(--superficie); color: var(--peligro); }
 .boton-texto { border: 0; background: none; padding: 6px 0; font-size: .9rem; font-weight: 600; color: var(--tinta); }
 .fila-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-#boton-anadir-linea { width: 100%; }
 
-/* ── Líneas manuales ── */
-.linea-extra { padding: 8px 0; border-top: 1px solid var(--linea); }
-.linea-extra:first-child { border-top: 0; padding-top: 0; }
-.linea-extra:last-child { margin-bottom: 8px; }
-.le-numeros { display: grid; grid-template-columns: 1fr 1.3fr var(--alto-toque); gap: 6px; margin-top: 6px; }
-.le-numeros .con-unidad input { padding-right: 40px; }
-.le-quitar {
-  display: grid; place-items: center;
-  border: 1px solid var(--linea); border-radius: var(--radio-campo); background: var(--superficie);
+/* ── Selector (tamaño) ── */
+select {
+  width: 100%; min-height: var(--alto-toque); padding: 9px 36px 9px 12px;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--tinta);
+  background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356616B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px;
+  border: 1px solid var(--linea); border-radius: var(--radio-campo);
+  -webkit-appearance: none; appearance: none;
 }
-.le-quitar svg, .pestanas svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+select:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(245, 184, 0, .55); }
+
+/* ── Horizontal / Vertical ── */
+.segmentos { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: var(--radio-campo); background: var(--fondo); }
+.segmentos label { position: relative; }
+.segmentos input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.segmentos span {
+  display: flex; align-items: center; justify-content: center; min-height: 38px;
+  border-radius: 7px; font-weight: 600; font-size: .92rem; color: var(--tinta-suave);
+}
+.segmentos input:checked + span { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 3px rgba(27, 35, 43, .18); }
+.segmentos input:focus-visible + span { outline: 3px solid var(--acento); }
+
+/* ── Interruptor (urgencia) ── */
+.interruptor { display: flex; align-items: center; gap: 10px; min-height: var(--alto-toque); color: var(--tinta-suave); font-weight: 600; }
+.interruptor input {
+  position: relative; flex-shrink: 0; width: 51px; min-height: 0; height: 31px; padding: 0; margin: 0;
+  border: 0; border-radius: 16px; background: #C4CAD0; cursor: pointer; transition: background .15s;
+}
+.interruptor input::before {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .25); transition: transform .15s;
+}
+.interruptor input:checked { background: var(--acento); }
+.interruptor input:checked::before { transform: translateX(20px); }
+.interruptor input:focus { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .interruptor input, .interruptor input::before { transition: none; } }
+
+/* ── Asistente de precio ── */
+.sugerido {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 12px 0 8px; padding-top: 10px; border-top: 1px solid var(--linea);
+}
+.sugerido span { color: var(--tinta-suave); font-weight: 600; font-size: .87rem; }
+.sugerido output { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.avisos-asistente { margin: 0 0 8px; padding-left: 1.1em; color: var(--peligro); font-size: .85rem; }
+.avisos-asistente:empty { display: none; }
+.ancho { width: 100%; }
+
+/* ── Reparaciones ── */
+.reparacion { padding: 8px 0; border-top: 1px solid var(--linea); }
+.reparacion:first-child { border-top: 0; padding-top: 0; }
+.r-numeros { display: grid; grid-template-columns: 1fr var(--alto-toque); gap: 6px; margin-top: 6px; }
+.boton-icono {
+  display: grid; place-items: center; min-height: var(--alto-toque);
+  border: 1px solid var(--linea); border-radius: var(--radio-campo); background: var(--superficie); color: var(--tinta);
+}
+#reparaciones:empty::before { content: 'Usa el asistente o añade una línea a mano.'; display: block; color: var(--tinta-suave); font-size: .87rem; }
+#reparaciones + .boton-texto { margin-top: 4px; }
+
+.boton-icono svg, .pestanas svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.foto-quitar svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+/* ── Fotos ── */
+.fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fotos:not(:empty) { margin-bottom: 8px; }
+.foto { position: relative; margin: 0; aspect-ratio: 1; }
+.foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+.foto-quitar {
+  position: absolute; top: 4px; right: 4px; display: grid; place-items: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(27, 35, 43, .75); color: #fff;
+}
+.foto-quitar svg { width: 16px; height: 16px; }
+.bloque > .boton-secundario.ancho + .ayuda { margin: 6px 0 0; }
+
+/* ── Tabla de precios (Ajustes) ── */
+.tabla-precios { overflow-x: auto; margin: 0 -12px 10px; padding: 0 12px; -webkit-overflow-scrolling: touch; }
+.tabla-precios table { border-collapse: separate; border-spacing: 3px; }
+.tabla-precios th { font-size: .75rem; font-weight: 600; color: var(--tinta-suave); white-space: nowrap; text-align: center; }
+.tabla-precios th[scope="row"] { position: sticky; left: 0; background: var(--superficie); }
+.tabla-precios input { width: 62px; min-height: 40px; padding: 6px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-precios th[scope="row"] input { width: 54px; font-weight: 700; background: var(--fondo); }
 
 /* ── Desglose y totales ── */
 .lineas { list-style: none; margin: 0; padding: 0; }
@@ -178,11 +248,13 @@ button, .boton-principal, .boton-secundario, .boton-peligro {
 .lista a:active { background: #F3F5F6; }
 .lista-cliente { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lista-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lista-vehiculo { grid-column: 1 / -1; font-size: .9rem; }
 .lista-meta { grid-column: 1 / -1; color: var(--tinta-suave); font-size: .82rem; }
 .vacio { padding: 24px 8px; text-align: center; color: var(--tinta-suave); }
 
 /* ── Detalle ── */
 .detalle-total { margin: 0 0 2px; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.vehiculo { margin: -4px 0 4px; font-weight: 600; }
 .obra { margin: 8px 0 0; white-space: pre-line; }
 .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acciones .boton-principal { grid-column: 1 / -1; min-height: 50px; font-size: 1.02rem; }

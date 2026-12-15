@@ -36,7 +36,8 @@ export function fechaLegible(iso) {
   return `${d}/${m}/${a}`;
 }
 
-const formatoEuros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+// useGrouping 'always': en español, sin él, 1402,39 € no lleva punto de miles.
+const formatoEuros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 const formatoNumero = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 3 });
 
 export const euros = (n) => formatoEuros.format(Number(n) || 0);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { redondear, totales, numeroPresupuesto, sumarDias, nombreFichero } from '../js/presupuesto.js';
+import { redondear, totales, numeroPresupuesto, sumarDias, nombreFichero, euros } from '../js/presupuesto.js';
 
 test('redondear deja dos decimales sin errores de coma flotante', () => {
   assert.equal(redondear(1.005), 1.01);
@@ -34,4 +34,9 @@ test('el nombre del fichero no lleva caracteres raros', () => {
   assert.equal(nombreFichero('2026-0007', 'Construcciones Ñúñez, S.L.'),
     'Presupuesto-2026-0007-Construcciones-Nunez-S-L.pdf');
   assert.equal(nombreFichero('2026-0007', ''), 'Presupuesto-2026-0007.pdf');
+});
+
+test('los euros llevan punto de miles también con cuatro cifras', () => {
+  assert.equal(euros(1402.39).replace(/\s/g, ' '), '1.402,39 €');
+  assert.equal(euros(30).replace(/\s/g, ' '), '30,00 €');
 });

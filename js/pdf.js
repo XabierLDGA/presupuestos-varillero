@@ -38,7 +38,7 @@ export function generarPDF(p, logo, JsPDF) {
   doc.setTextColor(...TINTA).setFont('helvetica', 'bold').setFontSize(12);
   if (e.nombre) { doc.text(e.nombre, M, yIzq + 4); yIzq += 6; }
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...SUAVE);
-  for (const l of [e.nif && `NIF ${e.nif}`, ...lineasDe(e.direccion), e.telefono, e.email].filter(Boolean)) {
+  for (const l of [e.nif && `NIF ${e.nif}`, ...lineasDe(e.direccion), e.telefono, e.email, e.instagram].filter(Boolean)) {
     doc.text(l, M, yIzq + 4); yIzq += 4.2;
   }
 
@@ -54,8 +54,10 @@ export function generarPDF(p, logo, JsPDF) {
   doc.setFillColor(...ACENTO).rect(M, y, ancho, 1.2, 'F');
   y += 8;
 
-  // ── Cliente y descripción
+  // ── Cliente (izquierda) y vehículo (derecha)
   const c = p.cliente ?? {};
+  const v = p.vehiculo ?? {};
+  const yBloque = y;
   const datosCliente = [c.nif && `NIF ${c.nif}`, ...lineasDe(c.direccion), c.telefono, c.email].filter(Boolean);
   if (c.nombre || datosCliente.length) {
     doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...SUAVE).text('Cliente', M, y);
@@ -66,19 +68,29 @@ export function generarPDF(p, logo, JsPDF) {
     for (const l of datosCliente) { doc.text(l, M, y); y += 4.2; }
     y += 4;
   }
-  if (p.obra) {
-    doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...TINTA);
-    for (const l of doc.splitTextToSize(p.obra, ancho)) { doc.text(l, M, y); y += 5; }
-    y += 3;
+  if (v.modelo || v.matricula) {
+    const xVeh = M + ancho * 0.55;
+    let yv = yBloque;
+    doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...SUAVE).text('Vehículo', xVeh, yv);
+    yv += 5;
+    doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...TINTA);
+    if (v.modelo) { doc.text(v.modelo, xVeh, yv); yv += 5; }
+    if (v.matricula) { doc.setFont('helvetica', 'normal').setFontSize(10).text(`Matrícula ${v.matricula}`, xVeh, yv); yv += 5; }
+    y = Math.max(y, yv + 4);
   }
 
-  // ── Tabla de líneas
+  // ── Tabla de líneas. Si todas son de cantidad 1 (lo normal en PDR: precio por
+  //    pieza), solo Concepto e Importe.
+  const conCantidad = (p.lineas ?? []).some((l) => l.cantidad !== 1 || l.unidad);
+  const anchoConcepto = conCantidad ? ancho * 0.6 - 26 : ancho - 40;
   const col = { concepto: M, cantidad: M + ancho * 0.6, precio: M + ancho * 0.8, importe: xDer };
   const cabeceraTabla = () => {
     doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(...TINTA);
     doc.text('Concepto', col.concepto, y);
-    doc.text('Cantidad', col.cantidad, y, { align: 'right' });
-    doc.text('Precio', col.precio, y, { align: 'right' });
+    if (conCantidad) {
+      doc.text('Cantidad', col.cantidad, y, { align: 'right' });
+      doc.text('Precio', col.precio, y, { align: 'right' });
+    }
     doc.text('Importe', col.importe, y, { align: 'right' });
     y += 2.5;
     doc.setDrawColor(...TINTA).setLineWidth(0.4).line(M, y, xDer, y);
@@ -88,12 +100,14 @@ export function generarPDF(p, logo, JsPDF) {
 
   doc.setFont('helvetica', 'normal').setFontSize(9.5);
   for (const l of p.lineas ?? []) {
-    const texto = doc.splitTextToSize(l.concepto || '', ancho * 0.6 - 26);
+    const texto = doc.splitTextToSize(l.concepto || '', anchoConcepto);
     const altoFila = texto.length * 4.6 + 2.5;
     if (y + altoFila > A4.alto - 40) { doc.addPage(); y = M + 6; cabeceraTabla(); doc.setFont('helvetica', 'normal').setFontSize(9.5); }
     doc.setTextColor(...TINTA).text(texto, col.concepto, y);
-    doc.text(`${numero(l.cantidad)}${l.unidad ? ' ' + l.unidad : ''}`, col.cantidad, y, { align: 'right' });
-    doc.text(euros(l.precio), col.precio, y, { align: 'right' });
+    if (conCantidad) {
+      doc.text(`${numero(l.cantidad)}${l.unidad ? ' ' + l.unidad : ''}`, col.cantidad, y, { align: 'right' });
+      doc.text(euros(l.precio), col.precio, y, { align: 'right' });
+    }
     doc.text(euros(l.importe), col.importe, y, { align: 'right' });
     y += altoFila;
     doc.setDrawColor(...LINEA).setLineWidth(0.2).line(M, y - 3, xDer, y - 3);
@@ -115,13 +129,47 @@ export function generarPDF(p, logo, JsPDF) {
   y += 2;
   filaTotal('Total', euros(p.total), true);
 
-  // ── Condiciones
+  // ── Notas del presupuesto y condiciones generales
+  const notas = p.notas ?? p.obra;
+  if (notas) {
+    y += 6;
+    doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...TINTA);
+    for (const l of doc.splitTextToSize(notas, ancho)) {
+      if (y > A4.alto - 16) { doc.addPage(); y = M + 6; }
+      doc.text(l, M, y); y += 5;
+    }
+  }
   if (p.condiciones) {
     y += 6;
     doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...SUAVE);
     for (const l of doc.splitTextToSize(p.condiciones, ancho)) {
       if (y > A4.alto - 16) { doc.addPage(); y = M + 6; }
       doc.text(l, M, y); y += 4.2;
+    }
+  }
+
+  // ── Fotos del daño: en páginas aparte, dos por fila
+  if (p.fotos?.length) {
+    doc.addPage();
+    y = M;
+    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...TINTA).text('Fotos del daño', M, y + 5);
+    y += 12;
+    const hueco = 6;
+    const anchoFoto = (ancho - hueco) / 2;
+    const altoMax = 75;
+    let colFoto = 0;
+    let altoFila = 0;
+    for (const foto of p.fotos) {
+      let props;
+      try { props = doc.getImageProperties(foto); } catch { continue; }
+      let w = anchoFoto;
+      let h = (props.height / props.width) * w;
+      if (h > altoMax) { h = altoMax; w = (props.width / props.height) * h; }
+      if (colFoto === 0 && y + h > A4.alto - 16) { doc.addPage(); y = M; }
+      doc.addImage(foto, 'JPEG', M + colFoto * (anchoFoto + hueco), y, w, h);
+      altoFila = Math.max(altoFila, h);
+      colFoto++;
+      if (colFoto === 2) { y += altoFila + hueco; colFoto = 0; altoFila = 0; }
     }
   }
 
@@ -137,7 +185,8 @@ export function generarPDF(p, logo, JsPDF) {
 /** El PDF como File, listo para navigator.share. */
 export function pdfComoFichero(p, logo, JsPDF) {
   const blob = generarPDF(p, logo, JsPDF).output('blob');
-  return new File([blob], nombreFichero(p.numero, p.cliente?.nombre), { type: 'application/pdf' });
+  const nombre = [p.vehiculo?.matricula, p.cliente?.nombre].filter(Boolean).join(' ');
+  return new File([blob], nombreFichero(p.numero, nombre), { type: 'application/pdf' });
 }
 
 const lineasDe = (texto) => String(texto || '').split('\n').map((s) => s.trim()).filter(Boolean);

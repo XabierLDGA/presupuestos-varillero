@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.7.1</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.7.2</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -996,9 +996,11 @@ npm start    # http://localhost:8080</code></pre>
         <span class="sev info">Easter egg</span>
         <h3>Una tarjeta sorpresa</h3>
         <p>
-          Cada cierto tiempo, al azar entre 20 segundos y 3 minutos, baja por la pantalla en 10
+          Al abrir la app, en un momento al azar entre 10 segundos y 1 minuto, baja por la pantalla en 10
           segundos una tarjeta naranja opaca que la ocupa entera y dice «No olvides que Xabi es un
-          crack». Mientras pasa no deja tocar la app. Está en <code>js/sorpresa.js</code>: el texto
+          crack». Mientras pasa no deja tocar la app. Cuando termina de pasar espera
+          30 segundos fijos y vuelve a contar entre 10 segundos y 1 minuto al azar (así que entre una
+          y otra pasan de 40 segundos a 1 minuto y medio). Con la app en segundo plano no sale. Está en <code>js/sorpresa.js</code>: el texto
           está en <code>TEXTO</code>, y para poner una imagen basta con dejarla en
           <code>assets/</code>, poner su ruta en <code>IMAGEN</code> y añadirla a <code>sw.js</code>.
           Añadiendo <code>?sorpresa</code> a la dirección sale al momento, para probarla. Nunca sale

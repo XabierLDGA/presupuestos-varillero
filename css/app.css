@@ -369,15 +369,20 @@ input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 #boton-tabla-serie { margin-top: 6px; }
 
 /* ── Easter egg (js/sorpresa.js) ── */
-.sorpresa { position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none; }
-.sorpresa-tarjeta {
-  position: absolute; top: 0; left: 0; width: 150px; padding: 16px 14px;
-  transform: translateY(-100%); transform-origin: 50% 100%; will-change: transform;
-  border-radius: 18px; background: var(--acento); color: var(--tinta);
-  box-shadow: 0 6px 20px rgb(0 0 0 / .3);
+.sorpresa { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.sorpresa-tarjeta { position: absolute; transform: translateY(-100%); will-change: transform; background: var(--acento); color: var(--tinta); }
+.sorpresa-tarjeta p { margin: 0; text-align: center; font-weight: 900; }
+.sorpresa-tarjeta img { display: block; width: 100%; }
+/* baja: toda la pantalla, y no deja tocar la app */
+.sorpresa-baja { touch-action: none; }
+.sorpresa-baja .sorpresa-tarjeta { inset: 0; display: grid; place-items: center; padding: 32px; }
+.sorpresa-baja p { max-width: 12ch; font-size: clamp(2.4rem, 13vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; }
+.sorpresa-baja img { height: 100%; object-fit: cover; }
+/* rebota: pequeña, y los toques pasan a la app */
+.sorpresa-rebota { pointer-events: none; }
+.sorpresa-rebota .sorpresa-tarjeta {
+  top: 0; left: 0; width: 150px; padding: 16px 14px; transform-origin: 50% 100%;
+  border-radius: 18px; box-shadow: 0 6px 20px rgb(0 0 0 / .3);
 }
-.sorpresa-tarjeta p {
-  margin: 0; text-align: center;
-  font-size: 1.3rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em;
-}
-.sorpresa-tarjeta img { display: block; width: 100%; border-radius: 8px; }
+.sorpresa-rebota p { font-size: 1.3rem; line-height: 1.05; letter-spacing: -0.02em; }
+.sorpresa-rebota img { border-radius: 8px; }

@@ -106,7 +106,9 @@ export function generarPDF(p, logo, JsPDF) {
     doc.text('Precio', colT.precio, yt, { align: 'right' });
     yt += 2;
     doc.setDrawColor(...TINTA).setLineWidth(0.4).line(xT, yt, xDer, yt);
-    const filas = [...PIEZAS.map((pz) => [pz.id, pz.nombre]), ['DES', 'Desmontaje']];
+    // El desmontaje solo sale si lleva precio.
+    const filas = PIEZAS.map((pz) => [pz.id, pz.nombre]);
+    if (lineasPieza.has('DES')) filas.push(['DES', 'Desmontaje']);
     for (const [id, nombre] of filas) {
       const l = lineasPieza.get(id);
       yt += altoFila;

@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.7.4</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.7.5</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -611,7 +611,7 @@
         En <strong>Daños</strong> está el coche visto desde arriba con los laterales abiertos, como
         en su plantilla: <strong>I</strong> a la izquierda y <strong>D</strong> a la derecha. Al tocar
         una pieza se abre debajo su ficha y la pantalla se desplaza para dejarla centrada: tipo de daño (granizo o parking), una o varias filas de nº de impactos y diámetro (con
-        <em>+ Añadir otro diámetro</em>, para cuando en la misma pieza hay golpes de varios tamaños), si la pieza es
+        <em>+ Añadir más bollos de otro tamaño</em>, para cuando en la misma pieza hay golpes de varios tamaños), si la pieza es
         horizontal o vertical (viene puesto según la pieza), aluminio y, si hace falta, un precio a
         mano que manda sobre la tabla. La pieza se pinta en naranja con su precio y aparece en la
         lista de debajo. Para pasar a otra pieza basta con tocarla. Lo que no es una pieza va en
@@ -663,7 +663,7 @@
         <li><strong>Varios diámetros en la misma pieza</strong> (desde la 0.6.0, lo pidió él: «puede haber 4 bultos en la aleta, pero no todos del mismo diámetro»): cada grupo de impactos de un mismo diámetro usa su propia fila y columna, y el precio de la pieza es la suma. Por ejemplo, 4 golpes de 3-5 cm (260 €) y 2 de 1-3 cm (90 €) = 350 €.</li>
         <li><strong>Aluminio:</strong> suma un % al precio de la tabla en esa pieza.</li>
         <li><strong>Precio a mano:</strong> si se escribe, manda sobre la tabla.</li>
-        <li><strong>Desmontaje</strong> (importe) y <strong>otros conceptos</strong> (líneas a mano).</li>
+        <li><strong>Otros conceptos:</strong> una línea de <strong>desmontaje</strong> siempre puesta, que solo sale en el presupuesto si lleva precio, y las líneas a mano que se añadan.</li>
         <li><strong>Descuento P.T.P.:</strong> un % que se resta del total de las piezas, sin contar desmontaje ni suplementos.</li>
         <li><strong>Suplementos:</strong> urgencia y desplazamiento (60 € cada uno, como en su tabla de parking) y pintura especial (importe).</li>
         <li>El IVA y los totales no son parte de la fórmula: están en <code>js/presupuesto.js</code>.</li>
@@ -805,7 +805,7 @@
       <ul>
         <li><strong>Cabecera:</strong> logo, nombre, NIF, dirección, teléfono, correo e Instagram a la izquierda. A la derecha, «Presupuesto», el número, la fecha y la validez. Debajo, una franja naranja.</li>
         <li><strong>Datos</strong> en dos columnas con raya debajo, como los casilleros de su plantilla: a la izquierda, el vehículo (matrícula, bastidor, marca y modelo, color, fecha de reparación); a la derecha, el cliente (nombre, NIF, teléfono, correo, dirección) y la aseguradora. Solo salen los que tienen algo escrito.</li>
-        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en naranja, y a su lado la tabla de su plantilla con las 13 piezas más el desmontaje: pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel. Una pieza con varios diámetros sale con el total de impactos, «Varios» y su precio total, y debajo una subfila más pequeña por diámetro con sus impactos y su precio.</li>
+        <li><strong>Descripción de la reparación:</strong> el coche dibujado en vectorial, con las piezas dañadas en naranja, y a su lado la tabla de su plantilla con las 13 piezas (más el desmontaje, si lleva precio): pieza, impactos, diámetro y precio. Las piezas sin daño salen en gris y vacías, como en el papel. Una pieza con varios diámetros sale con el total de impactos, «Varios» y su precio total, y debajo una subfila más pequeña por diámetro con sus impactos y su precio.</li>
         <li><strong>Otros conceptos:</strong> líneas a mano, descuento P.T.P. y suplementos.</li>
         <li><strong>Subtotal, IVA y total</strong>, las <strong>notas</strong> y las <strong>condiciones</strong>.</li>
         <li><strong>Fotos del daño</strong> en páginas aparte, dos por fila.</li>

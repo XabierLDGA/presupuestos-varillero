@@ -345,7 +345,7 @@ input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 .grupo .g-precio { text-align: right; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grupo .boton-icono { min-height: 40px; }
 .grupo .g-quitar[hidden] { display: grid !important; visibility: hidden; }
-#boton-anadir-grupo { margin-bottom: 4px; }
+#boton-anadir-grupo { margin: 4px 0 10px; }
 
 /* ── Lista de tablas (Ajustes) y tabla en solo lectura ── */
 .lista-tablas { list-style: none; margin: 0 0 10px; padding: 0; }

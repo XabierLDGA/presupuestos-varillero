@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.7.5</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.7.6</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -529,7 +529,7 @@
         </div>
         <div>
           <dt>Cobertura</dt>
-          <dd>23 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
+          <dd>24 tests unitarios<br><span style="color:var(--ink-faint)">+ recorrido completo en navegador</span></dd>
         </div>
       </dl>
     </header>
@@ -976,7 +976,7 @@ npm start    # http://localhost:8080</code></pre>
           <thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
           <tbody>
             <tr><td>Transcripción de las tablas: mismas filas y columnas que el original, y ninguna columna ni fila baja de precio (así se cazan las erratas al copiar)</td><td><span class="pill ok">Correcto</span></td></tr>
-            <tr><td>23 tests unitarios (<code>npm test</code>): varios diámetros en una pieza y piezas guardadas antes de la 0.6; ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
+            <tr><td>24 tests unitarios (<code>npm test</code>): varios diámetros en una pieza y piezas guardadas antes de la 0.6; ejemplos del vídeo en su tabla, granizo vertical, fila siguiente entre dos filas, casillas sin precio, última fila, parking con 4 golpes, aluminio, conceptos, piezas de la plantilla, cálculo completo con precio a mano, desmontaje, P.T.P. y suplementos; y redondeo, IVA, numeración, fechas, fichero y punto de miles</td><td><span class="pill ok">Pasan</span></td></tr>
             <tr><td>Recorrido completo en Edge sin ventana con tamaño de iPhone SE: tocar el techo, 130 × 50 mm = 1.000 €; puerta vertical de aluminio 11 × 20 mm = 137,50 €; aleta con 4 golpes de parking de 3-5 cm (260 €) y otro diámetro, 2 de 1-3 cm (90 €) = 350 €; montante sin precio en tabla, puesto a mano; urgencia, desplazamiento, desmontaje, P.T.P. 10 %, dos fotos, crear, PDF, y buscar. Aparte, las tablas: lista en Ajustes, tabla de parking en solo lectura (sin campos), editar una casilla, Hecho (guardado en la base), volver a la original y volver a Ajustes. Total esperado y obtenido: 1.579,75 € + 21 % = 1.911,50 €.</td><td><span class="pill ok">Sin errores</span></td></tr>
             <tr><td>PDF generado en el navegador: datos en dos columnas, coche con piezas marcadas, tabla de piezas, otros conceptos, subtotal y página de fotos</td><td><span class="pill ok">Correcto</span></td></tr>
             <tr><td>Ficha centrada al tocar una pieza (capó y aleta trasera en pantalla de 667 px; techo en 900 px): el hueco libre por arriba y por abajo es igual (31 y 32 px; 148 y 148 px). Precios de 1.000 € en las 13 piezas a la vez: caben todos, también en los montantes (en vertical)</td><td><span class="pill ok">Correcto</span></td></tr>
@@ -996,9 +996,7 @@ npm start    # http://localhost:8080</code></pre>
         <span class="sev info">Easter egg</span>
         <h3>Una tarjeta sorpresa</h3>
         <p>
-          Al abrir la app, en un momento al azar entre 15 segundos y 2 minutos, baja por la pantalla en 10
-          segundos una tarjeta naranja opaca que la ocupa entera y dice «No olvides que Xabi es un
-          crack». Mientras pasa no deja tocar la app. Cuando termina de pasar espera
+          Al abrir la app, en un momento al azar entre 15 segundos y 2 minutos, cae una tarjeta naranja pequeña que dice «No olvides que Xabi es un crack», rebota por los bordes durante 8 segundos frenando hasta pararse y sale de un salto hacia arriba. Los toques pasan a la app. Cuando termina espera
           30 segundos fijos y vuelve a contar entre 15 segundos y 2 minutos al azar. Con la app en segundo plano no sale. Está en <code>js/sorpresa.js</code>: el texto
           está en <code>TEXTO</code>, y para poner una imagen basta con dejarla en
           <code>assets/</code>, poner su ruta en <code>IMAGEN</code> y añadirla a <code>sw.js</code>.

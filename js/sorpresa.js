@@ -1,7 +1,7 @@
 // 🥚 Easter egg: al abrir la app, entre 15 s y 2 min al azar, sale una tarjeta de
 // una de doce formas, sin repetir ninguna hasta que hayan salido todas. Diez
 // están en sorpresa-formas.js; las dos primeras, aquí:
-//  · baja: la persiana del taller, que tapa la pantalla. Mientras está no deja
+//  · baja: ocupa toda la pantalla y baja muy despacio. Mientras pasa no deja
 //    tocar la app.
 //  · rebota: pequeña, rebota por los bordes, se va frenando hasta pararse y sale
 //    de un salto hacia arriba. Los toques pasan a la app.
@@ -19,8 +19,7 @@ export const IMAGEN = '';
 const MINIMO_MS = 15_000;
 const MAXIMO_MS = 120_000;
 const PAUSA_MS = 30_000;          // fija, tras cada pasada
-const BAJADA_MS = 4_200;
-const PERSIANA_QUIETA_MS = 3_000;
+const BAJADA_MS = 10_000;
 const REBOTE_MS = 8_000;          // rebotando y frenando
 const SALTO_MS = 900;             // coge impulso y sale por arriba
 const RECORRIDO = 5;              // altos de pantalla que recorre rebotando
@@ -68,31 +67,10 @@ function taparToques(capa) {
 
 async function bajar(capa) {
   taparToques(capa);
-  // Es la persiana del taller: baja a trompicones, pega en el suelo, espera y se recoge.
-  const persiana = capa.firstElementChild;
-  const poner = (pasos, duration, easing = 'linear') => persiana.animate(pasos.map((y) => ({ transform: `translateY(${y}%)` })), { duration, easing, fill: 'forwards' }).finished;
-  const baja = Array.from({ length: 121 }, (_, i) => -100 * (1 - i / 120) + Math.sin(i * 0.9) * 0.22 * (i < 120));
-  await poner(baja, BAJADA_MS);
-  await poner([0, -2.6, 0, -0.9, 0], 420, 'ease-in-out');
-  await new Promise((r) => { setTimeout(r, PERSIANA_QUIETA_MS); });
-  await poner([0, 0.4, -100], 1_500, 'cubic-bezier(.55, 0, .75, .6)');
-}
-
-/** Añade a la trayectoria la inclinación al correr y el aplastón al chocar con cada borde. */
-function aplastar(puntos) {
-  let golpeX = 0;
-  let golpeY = 0;
-  return puntos.map((p, i) => {
-    const a = puntos[Math.max(0, i - 1)];
-    const z = puntos[Math.max(0, i - 2)];
-    const [vx, vy] = [p.x - a.x, p.y - a.y];
-    golpeX *= 0.84;
-    golpeY *= 0.84;
-    if (vx * (a.x - z.x) < 0) golpeX = Math.min(0.3, Math.abs(vx) * 0.05);
-    if (vy * (a.y - z.y) < 0) golpeY = Math.min(0.3, Math.abs(vy) * 0.03);
-    const [ex, ey] = [1 - golpeX + golpeY * 0.7, 1 - golpeY + golpeX * 0.7];
-    return { transform: `translate(${p.x}px, ${p.y}px) rotate(${Math.max(-9, Math.min(9, vx * 1.6))}deg) scale(${ex}, ${ey})` };
-  });
+  await capa.firstElementChild.animate(
+    [{ transform: 'translateY(-100%)' }, { transform: 'translateY(100%)' }],
+    { duration: BAJADA_MS, easing: 'linear', fill: 'forwards' },
+  ).finished;
 }
 
 async function rebotarYSaltar(capa) {
@@ -106,7 +84,7 @@ async function rebotarYSaltar(capa) {
   const { x, y } = puntos.at(-1);
   const en = (dy, escala = '1, 1') => `translate(${x}px, ${y + dy}px) scale(${escala})`;
   await tarjeta.animate(
-    aplastar(puntos),
+    puntos.map((p) => ({ transform: `translate(${p.x}px, ${p.y}px)` })),
     { duration: REBOTE_MS, fill: 'forwards' },
   ).finished;
   // Se agacha para coger impulso y sale disparada por arriba.

@@ -126,47 +126,10 @@ function programar(pausa = 0) {
   }, espera);
 }
 
-// ── El botón que se hace de rogar ──
-// «Crear presupuesto» siempre pregunta antes quién es un crack: el primer toque
-// pregunta, el segundo da la respuesta y el tercero crea el presupuesto. Si se
-// deja a medias, en unos segundos vuelve a su texto y el siguiente toque ya crea.
-const PREGUNTA = '¿Quién es un crack?';
-const RESPUESTA = 'Correcto, Xabi';
-const VUELTA_MS = 8_000;
-
-/** @param {() => boolean} puede  false cuando no toca bromear (editando o sin nada que crear) */
-export function hacerDeRogar(boton, puede, accion) {
-  let yaPregunto = false;
-  let texto = '';
-  let vuelta;
-  const poner = (nuevo, pasos, duration) => {
-    boton.textContent = nuevo;
-    boton.animate(pasos.map((transform) => ({ transform })), { duration, easing: 'ease-out' });
-    // Si entretanto se ha cambiado el texto (al ponerse a editar), no se toca.
-    vuelta = setTimeout(() => { if (boton.textContent === nuevo) boton.textContent = texto; }, VUELTA_MS);
-  };
-
-  boton.addEventListener('click', () => {
-    clearTimeout(vuelta);
-    if (boton.textContent === PREGUNTA) {
-      poner(RESPUESTA, ['scale(.9)', 'scale(1.1)', 'none'], 300);
-    } else if (puede() && !yaPregunto) {
-      yaPregunto = true;
-      texto = boton.textContent;
-      poner(PREGUNTA, ['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-4px)', 'translateX(2px)', 'none'], 380);
-    } else {
-      if (boton.textContent === RESPUESTA) boton.textContent = texto;
-      yaPregunto = false;
-      accion();
-    }
-  });
-}
-
 export function iniciarSorpresa() {
   // ?sorpresa en la dirección la lanza al momento (para probarla); con
   // ?sorpresa=cristal (o cualquier otro nombre de FORMAS) se elige la forma.
   const prueba = new URLSearchParams(location.search).get('sorpresa');
-  // «boton» no es una tarjeta: es el enlace para probar hacerDeRogar.
-  if (prueba !== null && prueba !== 'boton') mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
+  if (prueba !== null) mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
   else programar();
 }

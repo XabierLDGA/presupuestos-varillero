@@ -6,14 +6,14 @@ import {
   tarifasPorDefecto, tablaDe, pieza, gruposDe, calcular,
 } from './formula.js';
 import { svgCoche } from './coche.js';
-import { hacerDeRogar, iniciarSorpresa } from './sorpresa.js';
+import { iniciarSorpresa } from './sorpresa.js';
 import { totales, numeroPresupuesto, hoyISO, sumarDias, fechaLegible, euros, numero } from './presupuesto.js';
 import * as db from './db.js';
 import { pdfComoFichero } from './pdf.js';
 import { compartirFichero } from './compartir.js';
 import { crearCopia, importarCopia } from './copia.js';
 
-const VERSION_APP = '0.9.2';
+const VERSION_APP = '0.9.3';
 
 const EMPRESA_DEFECTO = {
   nombre: '', nif: '', direccion: '', telefono: '', email: '', instagram: '', logo: '',
@@ -853,7 +853,7 @@ async function iniciar() {
     estado.fotos.splice(Number(quitar.dataset.i), 1);
     ponerFotos(estado.fotos);
   });
-  hacerDeRogar($('#boton-crear'), () => !borrador.editandoId && !$('#boton-crear').disabled, crearPresupuesto);
+  $('#boton-crear').addEventListener('click', crearPresupuesto);
   $('#boton-vaciar').addEventListener('click', async () => {
     if (!borrador.editandoId && !confirm('¿Borrar todo lo que has escrito?')) return;
     localStorage.removeItem(BORRADOR);

@@ -1,7 +1,6 @@
 // Diez formas más de la tarjeta sorpresa (ver sorpresa.js). Cada una es una
 // función que recibe la capa vacía, la llena, hace su número y termina; la capa
-// la quita sorpresa.js. Las que están en TAPAN ocupan la pantalla y no dejan
-// tocar la app mientras duran; en las demás los toques pasan.
+// la quita sorpresa.js, que también bloquea la app mientras dura.
 
 export const INTRO = 'No olvides que';
 export const FRASE = 'Xabi es un crack';
@@ -524,4 +523,3 @@ async function avisos(capa) {
 }
 
 export const FORMAS_NUEVAS = { cristal, granizo, varilla, grua, vaho, ticket, faros, capo, velocimetro, avisos };
-export const TAPAN = ['cristal', 'granizo', 'varilla', 'vaho', 'faros'];

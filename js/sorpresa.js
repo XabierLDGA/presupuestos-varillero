@@ -1,17 +1,17 @@
 // 🥚 Easter egg: al abrir la app, entre 15 s y 2 min al azar, sale una tarjeta de
 // una de doce formas, sin repetir ninguna hasta que hayan salido todas. Diez
 // están en sorpresa-formas.js; las dos primeras, aquí:
-//  · baja: ocupa toda la pantalla y baja muy despacio. Mientras pasa no deja
-//    tocar la app.
+//  · baja: ocupa toda la pantalla y baja muy despacio.
 //  · rebota: pequeña, rebota por los bordes, se va frenando hasta pararse y sale
-//    de un salto hacia arriba. Los toques pasan a la app.
+//    de un salto hacia arriba.
+// Mientras dura cualquiera de ellas no se puede tocar la app.
 // Cuando acaba, espera 30 s fijos y vuelve a contar entre 15 s y 2 min al azar.
 // Nunca sale en el PDF.
 //
 // Para poner una imagen en vez del texto (solo en «baja» y «rebota»): deja la imagen en assets/ y pon su
 // ruta en IMAGEN (por ejemplo 'assets/sorpresa.jpg'); añádela también a sw.js.
 
-import { FORMAS_NUEVAS, FRASE, INTRO, TAPAN } from './sorpresa-formas.js';
+import { FORMAS_NUEVAS, FRASE, INTRO } from './sorpresa-formas.js';
 
 export const TEXTO = `${INTRO} ${FRASE}`;
 export const IMAGEN = '';
@@ -51,22 +51,26 @@ function crearCapa(forma) {
   const capa = document.createElement('div');
   capa.className = `sorpresa sorpresa-${forma}`;
   capa.setAttribute('aria-hidden', 'true');
-  if (forma in FORMAS_NUEVAS) {
-    if (TAPAN.includes(forma)) taparToques(capa); else capa.style.pointerEvents = 'none';
-  } else capa.innerHTML = `<div class="sorpresa-tarjeta">${IMAGEN ? `<img src="${IMAGEN}" alt="">` : `<p>${TEXTO}</p>`}</div>`;
+  if (!(forma in FORMAS_NUEVAS)) capa.innerHTML = `<div class="sorpresa-tarjeta">${IMAGEN ? `<img src="${IMAGEN}" alt="">` : `<p>${TEXTO}</p>`}</div>`;
   document.body.append(capa);
   return capa;
 }
 
-/** Mientras pasa, la capa se traga los toques y el desplazamiento. */
-function taparToques(capa) {
-  capa.style.touchAction = 'none';
-  for (const ev of ['touchstart', 'touchmove', 'wheel']) capa.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+/**
+ * Cristal invisible por encima de todo: mientras dura una sorpresa se traga los
+ * toques y el desplazamiento. Va aparte de la capa porque la del capó está
+ * por debajo de la app.
+ */
+function taparToques() {
+  const freno = document.createElement('div');
+  freno.className = 'sorpresa-freno';
+  for (const ev of ['touchstart', 'touchmove', 'wheel']) freno.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  document.body.append(freno);
+  return freno;
 }
 
 async function bajar(capa) {
-  taparToques(capa);
   await capa.firstElementChild.animate(
     [{ transform: 'translateY(-100%)' }, { transform: 'translateY(100%)' }],
     { duration: BAJADA_MS, easing: 'linear', fill: 'forwards' },
@@ -108,11 +112,13 @@ export function barajar(nombres) {
 const siguiente = barajar(Object.keys(FORMAS));
 
 async function mostrar(forma = siguiente()) {
+  const freno = taparToques();
   const capa = crearCapa(forma);
   try {
     await FORMAS[forma](capa);
   } finally {
     capa.remove();
+    freno.remove();
   }
 }
 

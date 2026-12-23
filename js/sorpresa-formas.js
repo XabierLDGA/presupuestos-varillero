@@ -402,23 +402,51 @@ async function capo(capa) {
     <g class="sx-motor"><rect x="38" y="136" width="264" height="164" rx="20" fill="#7D8A95"/><rect x="48" y="146" width="244" height="144" rx="14" fill="${NARANJA}"/>
       <g fill="#1B232B" text-anchor="middle" font-weight="900" letter-spacing="-.5"><text x="170" y="184" font-size="20">${INTRO}</text><text x="170" y="228" font-size="44" letter-spacing="-1.5">Xabi es</text><text x="170" y="271" font-size="44" letter-spacing="-1.5">un crack</text></g>
       <g fill="#C9CFD5"><circle cx="62" cy="160" r="5"/><circle cx="278" cy="160" r="5"/><circle cx="62" cy="276" r="5"/><circle cx="278" cy="276" r="5"/></g></g></svg></div>`;
+  // Se levanta una copia de lo que se ve, sin «name» para no desmarcar opciones.
+  // El giro va calculado a mano con estirados planos: Safari tuerce el 3D.
   const app = document.querySelector('main');
-  const raiz = document.documentElement;
-  const arriba = Math.max(0, document.querySelector('.cabecera').getBoundingClientRect().bottom - app.getBoundingClientRect().top);
-  const abajo = Math.max(0, app.offsetHeight - arriba - innerHeight);
-  // Solo gira lo que se ve; y que al acercarse no ensanche la página.
-  app.style.transformOrigin = `50% ${arriba}px`;
-  app.style.clipPath = `inset(${arriba}px 0 ${abajo}px 0)`;
-  raiz.style.overflowX = 'clip';
-  const a = (g) => ({ transform: `perspective(2400px) rotateX(${g}deg)` });
+  const sitio = app.getBoundingClientRect();
+  const arriba = document.querySelector('.cabecera').getBoundingClientRect().bottom;
+  const copia = app.cloneNode(true);
+  copia.querySelectorAll('[name]').forEach((el) => el.removeAttribute('name'));
+  copia.style.cssText = `position:absolute;left:0;top:${sitio.top - arriba}px;width:${sitio.width}px;height:${sitio.height}px`;
+  const tapa = document.createElement('div');
+  tapa.className = 'sx-tapa';
+  tapa.style.top = `${arriba}px`;
+  const sombra = document.createElement('div');
+  sombra.className = 'sx-sombra';
+  tapa.append(copia, sombra);
+  const canto = document.createElement('div');
+  canto.className = 'sx-canto';
+  canto.style.top = `${arriba}px`;
+  capa.firstElementChild.style.top = `${arriba}px`;
+  capa.append(tapa, canto);
+  const alto = tapa.offsetHeight;
+  // Cada pose es un ángulo; entre dos poses se reparten 20 pasos intermedios.
+  const girar = (desde, hasta, ms, curva) => {
+    const poses = Array.from({ length: 21 }, (_, i) => {
+      const g = ((desde + (hasta - desde) * curva(i / 20)) * Math.PI) / 180;
+      const cerca = 1 / (1 - (alto * Math.sin(g)) / 2400);
+      return { ancho: 1 + (cerca - 1) * 0.6, largo: Math.max(0, Math.cos(g)) * cerca, g };
+    });
+    anima(sombra, poses.map((p) => ({ opacity: Math.sin(p.g) * 0.75 })), ms);
+    anima(canto, poses.map((p) => ({ transform: `translateY(${alto * p.largo - 2}px) scaleY(${Math.sin(p.g)})` })), ms);
+    return anima(tapa, poses.map((p) => ({ transform: `scale(${p.ancho}, ${p.largo})` })), ms);
+  };
+  const suave = (p) => p * p * (3 - 2 * p);
+  app.style.visibility = 'hidden';
   try {
-    await anima(app, [a(0), a(5), a(3), a(6), a(4)], 550);
-    await anima(app, [a(4), a(94)], 1100, { easing: 'cubic-bezier(.4,0,.2,1)' });
-    await esperar(3800);
-    await anima(app, [a(94), { ...a(0), offset: 0.7 }, { ...a(5), offset: 0.83 }, a(0)], 800, { easing: 'ease-in' });
+    // Salta el cierre, se levanta del todo, se deja ver y cae de golpe.
+    await girar(0, 9, 160, frenar);
+    await girar(9, 5, 200, suave);
+    await esperar(250);
+    await girar(5, 90, 1100, suave);
+    await esperar(3700);
+    await girar(90, 0, 480, (p) => p * p);
+    await girar(0, 5, 100, frenar);
+    await girar(5, 0, 110, (p) => p * p);
   } finally {
-    app.getAnimations().forEach((x) => x.cancel());
-    app.style.transformOrigin = app.style.clipPath = raiz.style.overflowX = '';
+    app.style.visibility = '';
   }
 }
 

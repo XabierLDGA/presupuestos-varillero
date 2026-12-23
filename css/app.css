@@ -407,6 +407,9 @@ input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 /* capo: va por debajo de la app, que es la que se levanta */
 .sorpresa-capo { z-index: -1; }
 .sx-vano { position: absolute; inset: 60px 0 calc(var(--pestanas) + var(--barra-total)); display: grid; place-items: center; background: radial-gradient(#33404B, #12181D 75%); }
+.sx-tapa { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--fondo); transform-origin: 50% 0; }
+.sx-sombra { position: absolute; inset: 0; background: #000; opacity: 0; }
+.sx-canto { position: absolute; left: 0; right: 0; height: 22px; background: linear-gradient(#F7A562, var(--acento) 40%, #9A5116); transform: scaleY(0); transform-origin: 50% 0; }
 .sx-vano svg { width: 100%; height: 100%; max-width: 520px; }
 .sx-motor { animation: sx-ralenti .16s linear infinite alternate; }
 .sx-polea { transform-origin: 270px 352px; animation: sx-gira .5s linear infinite; }

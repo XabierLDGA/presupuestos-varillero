@@ -127,48 +127,38 @@ function programar(pausa = 0) {
 }
 
 // ── El botón que se hace de rogar ──
-// «Crear presupuesto» siempre pregunta antes quién es un crack.
-// Con el siguiente toque da la respuesta y crea el presupuesto. Si no se le toca
-// en unos segundos vuelve a su texto, y entonces ya no pregunta otra vez.
+// «Crear presupuesto» siempre pregunta antes quién es un crack: el primer toque
+// pregunta, el segundo da la respuesta y el tercero crea el presupuesto. Si se
+// deja a medias, en unos segundos vuelve a su texto y el siguiente toque ya crea.
 const PREGUNTA = '¿Quién es un crack?';
 const RESPUESTA = 'Correcto, Xabi';
-const ESPERA_PREGUNTA_MS = 8_000;
-const RESPUESTA_MS = 1_000;
+const VUELTA_MS = 8_000;
 
 /** @param {() => boolean} puede  false cuando no toca bromear (editando o sin nada que crear) */
 export function hacerDeRogar(boton, puede, accion) {
   let yaPregunto = false;
-  let respondiendo = false;
   let texto = '';
   let vuelta;
-  const mover = (pasos, duration) => boton.animate(pasos.map((transform) => ({ transform })), { duration, easing: 'ease-out' });
+  const poner = (nuevo, pasos, duration) => {
+    boton.textContent = nuevo;
+    boton.animate(pasos.map((transform) => ({ transform })), { duration, easing: 'ease-out' });
+    // Si entretanto se ha cambiado el texto (al ponerse a editar), no se toca.
+    vuelta = setTimeout(() => { if (boton.textContent === nuevo) boton.textContent = texto; }, VUELTA_MS);
+  };
 
   boton.addEventListener('click', () => {
-    if (respondiendo) return;
     clearTimeout(vuelta);
-    // Si entretanto se ha cambiado el texto (al ponerse a editar), la broma se anula.
     if (boton.textContent === PREGUNTA) {
-      respondiendo = true;
-      boton.textContent = RESPUESTA;
-      mover(['scale(.9)', 'scale(1.1)', 'none'], 300);
-      setTimeout(() => {
-        respondiendo = false;
-        yaPregunto = false;
-        if (boton.textContent === RESPUESTA) boton.textContent = texto;
-        accion();
-      }, RESPUESTA_MS);
-      return;
-    }
-    if (puede() && !yaPregunto) {
+      poner(RESPUESTA, ['scale(.9)', 'scale(1.1)', 'none'], 300);
+    } else if (puede() && !yaPregunto) {
       yaPregunto = true;
       texto = boton.textContent;
-      boton.textContent = PREGUNTA;
-      mover(['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-4px)', 'translateX(2px)', 'none'], 380);
-      vuelta = setTimeout(() => { if (boton.textContent === PREGUNTA) boton.textContent = texto; }, ESPERA_PREGUNTA_MS);
-      return;
+      poner(PREGUNTA, ['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-4px)', 'translateX(2px)', 'none'], 380);
+    } else {
+      if (boton.textContent === RESPUESTA) boton.textContent = texto;
+      yaPregunto = false;
+      accion();
     }
-    yaPregunto = false;
-    accion();
   });
 }
 

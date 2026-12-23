@@ -370,56 +370,78 @@ input[type="date"] { min-height: var(--alto-toque); text-align: left; }
 
 /* ── Easter egg (js/sorpresa.js) ── */
 .sorpresa { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
-.sorpresa-tarjeta { position: absolute; transform: translateY(-100%); will-change: transform; background: var(--acento); color: var(--tinta); }
-.sorpresa-tarjeta p { margin: 0; text-align: center; font-weight: 900; }
+.sorpresa p { margin: 0; }
+.sorpresa-tarjeta { position: absolute; transform: translateY(-110%); will-change: transform; color: var(--tinta); }
+.sorpresa-tarjeta p { text-align: center; font-weight: 900; }
 .sorpresa-tarjeta img { display: block; width: 100%; }
-/* baja: toda la pantalla, y no deja tocar la app */
-.sorpresa-baja .sorpresa-tarjeta { inset: 0; display: grid; place-items: center; padding: 32px; }
+/* baja: la persiana del taller, con lamas, zócalo y tirador */
+.sorpresa-baja .sorpresa-tarjeta { inset: 0; display: grid; place-items: center; padding: 32px; background: linear-gradient(90deg, #9C4C14, var(--acento) 12%, #F9AA68 45%, var(--acento) 80%, #9C4C14); box-shadow: 0 14px 30px rgb(0 0 0 / .5); }
+.sorpresa-baja .sorpresa-tarjeta::before { content: ""; position: absolute; inset: 0 0 30px; z-index: 1; background: repeating-linear-gradient(rgb(255 255 255 / .3) 0 2px, rgb(255 255 255 / .1) 7px, transparent 16px, rgb(70 28 0 / .2) 28px, rgb(50 18 0 / .62) 32px 34px); }
+.sorpresa-baja .sorpresa-tarjeta::after { content: ""; position: absolute; inset: auto 0 0; height: 30px; background: radial-gradient(60px 7px at 50% 45%, #0E1317 96%, transparent), linear-gradient(#8B99A5, #4A555F 25%, #2C363F 75%, #0E1317); }
 .sorpresa-baja p { max-width: 12ch; font-size: clamp(2.4rem, 13vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; }
 .sorpresa-baja img { height: 100%; object-fit: cover; }
-/* rebota: pequeña, y los toques pasan a la app */
+/* rebota: una chapa esmaltada; los toques pasan a la app */
 .sorpresa-rebota { pointer-events: none; }
 .sorpresa-rebota .sorpresa-tarjeta {
-  top: 0; left: 0; width: 150px; padding: 16px 14px; transform-origin: 50% 100%;
-  border-radius: 18px; box-shadow: 0 6px 20px rgb(0 0 0 / .3);
+  top: 0; left: 0; width: 156px; padding: 20px 14px; transform-origin: 50% 100%; border-radius: 24px;
+  background: radial-gradient(130% 70% at 50% 0, rgb(255 255 255 / .6), rgb(255 255 255 / .08) 60%, transparent 61%), linear-gradient(#F9A55F, #E27D2E);
+  box-shadow: inset 0 0 0 3px #FFD9B5, inset 0 0 0 6px #C2611D, inset 0 -8px 14px rgb(110 45 0 / .35), 0 12px 22px rgb(0 0 0 / .38);
 }
-.sorpresa-rebota p { font-size: 1.3rem; line-height: 1.05; letter-spacing: -0.02em; }
+.sorpresa-rebota p { font-size: 1.34rem; line-height: 1.05; letter-spacing: -0.02em; }
 .sorpresa-rebota img { border-radius: 8px; }
 /* Las demás formas (js/sorpresa-formas.js) */
-.sorpresa p { margin: 0; }
 .sorpresa-varilla { container-type: size; }
-.sx-chapa { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(160deg, #AEBAC4, #8E9CA8 55%, #788692); }
+.sx-chapa { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: repeating-linear-gradient(91deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px, rgb(0 0 0 / .035) 3px 4px, transparent 4px 7px), linear-gradient(165deg, #C3CDD5, #97A5B0 35%, #A9B5BF 55%, #717F8A); }
+.sx-lampara { position: absolute; inset: 4% -20% auto; height: 13%; transform: rotate(-8deg); background: repeating-linear-gradient(rgb(255 255 255 / .75) 0 5px, transparent 8px 17px, rgb(255 255 255 / .75) 20px); -webkit-mask: linear-gradient(90deg, transparent 12%, #000 40% 60%, transparent 88%); mask: linear-gradient(90deg, transparent 12%, #000 40% 60%, transparent 88%); }
+.sx-destello { position: absolute; inset: 0 auto 0 0; width: 45%; transform: translateX(-120%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent); }
 .sx-chapa p { max-width: 9ch; text-align: center; font-size: min(18cqw, 17cqh, 7rem); line-height: 1.06; font-weight: 900; }
 .sx-palabra { white-space: nowrap; }
-.sx-chapa i { display: inline-block; font-style: normal; color: #7F8D99; text-shadow: 0 -2px 2px rgb(0 0 0 / .55), 0 2px 1px rgb(255 255 255 / .5); }
-.sx-chapa .sx-sacada { color: var(--tinta); text-shadow: 0 -1px 0 rgb(255 255 255 / .55), 0 5px 7px rgb(0 0 0 / .35); }
-.sx-varilla { position: absolute; top: -8px; left: -4px; transform: translateX(200vw); transform-origin: 4px 8px; }
-.sx-convoy { position: absolute; left: 0; bottom: calc(var(--pestanas) + var(--barra-total) + 14px); display: flex; align-items: flex-end; width: max-content; filter: drop-shadow(0 5px 8px rgb(0 0 0 / .3)); }
-.sx-remolque { width: 210px; transform-origin: 56px 100%; }
-.sx-remolque p { padding: 12px 10px 14px; border: 4px solid var(--tinta); border-radius: 8px; background: #fff; color: var(--tinta); text-align: center; font-size: 1.05rem; font-weight: 700; line-height: 1.1; }
-.sx-remolque b { display: block; font-size: 1.95rem; font-weight: 900; line-height: 1; letter-spacing: -.04em; }
-.sx-remolque svg, .sx-grua { display: block; }
-.sx-ticket { position: absolute; top: 0; left: 50%; width: 270px; padding: calc(env(safe-area-inset-top) + 34px) 22px 40px; transform: translate(-50%, -100%); transform-origin: 50% 0; background: var(--acento); color: var(--tinta); clip-path: polygon(0 0, 100% 0, 100% 100%, 95% calc(100% - 10px), 90% 100%, 85% calc(100% - 10px), 80% 100%, 75% calc(100% - 10px), 70% 100%, 65% calc(100% - 10px), 60% 100%, 55% calc(100% - 10px), 50% 100%, 45% calc(100% - 10px), 40% 100%, 35% calc(100% - 10px), 30% 100%, 25% calc(100% - 10px), 20% 100%, 15% calc(100% - 10px), 10% 100%, 5% calc(100% - 10px), 0 100%); }
-.sx-ticket p { margin-bottom: 14px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-.sx-ticket div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px dashed var(--tinta); }
-.sx-ticket strong { display: block; padding-top: 14px; border-top: 3px solid var(--tinta); font-size: 2.9rem; font-weight: 900; line-height: .98; letter-spacing: -.045em; }
-.sx-ticket em { display: block; width: max-content; margin: 16px 0 0 auto; padding: 5px 12px; border: 4px solid #8E1610; border-radius: 8px; color: #8E1610; font-size: 1.35rem; font-style: normal; font-weight: 900; transform: rotate(-14deg); }
+.sx-chapa i { display: inline-block; font-style: normal; color: #83919D; text-shadow: 0 -2px 2px rgb(0 0 0 / .6), 0 -1px 0 rgb(0 0 0 / .3), 0 2px 1px rgb(255 255 255 / .75); }
+.sx-chapa .sx-sacada { color: #E67F30; text-shadow: 0 -1px 0 #FFD3AB, 0 1px 0 #A9531A, 0 2px 0 #97480F, 0 3px 0 #7D3A0B, 0 9px 10px rgb(0 0 0 / .4); }
+.sx-varilla { position: absolute; top: -7px; left: -5px; transform: translateX(200vw); transform-origin: 5px 7px; }
+.sx-convoy { position: absolute; left: 0; bottom: calc(var(--pestanas) + var(--barra-total) + 10px); display: flex; align-items: flex-end; width: max-content; transform: translateX(-200vw); transform-origin: 0 100%; }
+.sx-suelo { position: absolute; left: 14px; right: 6px; bottom: -5px; height: 13px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .5), transparent); }
+.sx-remolque { position: relative; width: 212px; transform-origin: 62px 100%; }
+.sx-cartel { padding: 5px; border-radius: 9px; background: linear-gradient(#5F6E7B, #1B232B); box-shadow: 0 5px 12px rgb(0 0 0 / .35); }
+.sx-cartel p { padding: 9px 6px 12px; border-radius: 5px; background: linear-gradient(170deg, #fff 45%, #DDE4EA); color: var(--tinta); text-align: center; font-size: 1.05rem; font-weight: 700; line-height: 1.1; }
+.sx-cartel b { display: block; font-size: 1.95rem; font-weight: 900; line-height: 1; letter-spacing: -.04em; }
+.sx-remolque svg, .sx-grua { display: block; position: relative; overflow: visible; }
+.sx-carroceria { transform-origin: 100px 104px; }
+.sx-giro { animation: sx-aviso-luz .7s ease-in-out infinite alternate; }
+.sx-haz { position: absolute; left: 100%; bottom: 22px; margin-left: -6px; }
+.sx-humo { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: radial-gradient(closest-side, rgb(95 108 120 / .75), transparent); }
+.sx-salida { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.sx-ranura { position: absolute; left: 50%; width: 306px; height: 20px; transform: translateX(-50%); border-radius: 10px; background: linear-gradient(#6D7A85, #2C363F 30%, #1B232B 55%, #000 58% 80%, #39454F); box-shadow: 0 5px 10px rgb(0 0 0 / .4); }
+.sx-ticket { width: 268px; margin: 0 auto; transform: translateY(-100%); transform-origin: 50% 0; filter: drop-shadow(0 5px 9px rgb(0 0 0 / .45)); will-change: transform; }
+.sx-papel { padding: 18px 22px 30px; color: #252B31; background: linear-gradient(rgb(0 0 0 / .28), transparent 22px), linear-gradient(90deg, rgb(0 0 0 / .1), transparent 9% 88%, rgb(0 0 0 / .13)), #FBFAF5; clip-path: polygon(0 0, 100% 0, 100% 100%, 95% calc(100% - 7px), 90% 100%, 85% calc(100% - 7px), 80% 100%, 75% calc(100% - 7px), 70% 100%, 65% calc(100% - 7px), 60% 100%, 55% calc(100% - 7px), 50% 100%, 45% calc(100% - 7px), 40% 100%, 35% calc(100% - 7px), 30% 100%, 25% calc(100% - 7px), 20% 100%, 15% calc(100% - 7px), 10% 100%, 5% calc(100% - 7px), 0% 100%); font-variant-numeric: tabular-nums; }
+.sx-papel small { display: block; text-align: center; color: #6A737B; }
+.sx-papel p { margin: 6px 0 12px; text-align: center; font-size: 1.45rem; font-weight: 750; letter-spacing: -.02em; }
+.sx-papel div:not(.sx-barras) { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed #A5ADB4; }
+.sx-papel strong { display: block; padding-top: 12px; border-top: 3px double #252B31; text-align: center; font-size: 2.75rem; font-weight: 900; line-height: .98; letter-spacing: -.045em; }
+.sx-barras { display: flex; justify-content: center; height: 40px; margin-top: 16px; }
+.sx-barras i { background: #252B31; }
+.sx-papel em { position: absolute; right: 16px; bottom: 34px; padding: 5px 13px; border: 4px double #B3261E; border-radius: 9px; background: rgb(251 250 245 / .55); color: #B3261E; font-size: 1.5rem; font-style: normal; font-weight: 900; transform: rotate(-13deg); }
 /* capo: va por debajo de la app, que es la que se levanta */
 .sorpresa-capo { z-index: -1; }
-.sx-vano { position: absolute; inset: 60px 0 calc(var(--pestanas) + var(--barra-total)); display: grid; place-items: center; background: radial-gradient(#33404B, #12181D 75%); }
+.sx-vano { position: absolute; inset: 60px 0 calc(var(--pestanas) + var(--barra-total)); display: grid; place-items: center; background: radial-gradient(#2A353F, #0A0E12 78%); }
 .sx-tapa { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--fondo); transform-origin: 50% 0; }
-.sx-sombra { position: absolute; inset: 0; background: #000; opacity: 0; }
-.sx-canto { position: absolute; left: 0; right: 0; height: 22px; background: linear-gradient(#F7A562, var(--acento) 40%, #9A5116); transform: scaleY(0); transform-origin: 50% 0; }
+/* el revés del capó: chapa con nervios */
+.sx-sombra { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(62deg, transparent 0 74px, rgb(0 0 0 / .5) 78px, #4A555F 82px 94px, rgb(255 255 255 / .2) 95px, transparent 98px), repeating-linear-gradient(-62deg, transparent 0 74px, rgb(0 0 0 / .5) 78px, #4A555F 82px 94px, rgb(255 255 255 / .2) 95px, transparent 98px), linear-gradient(#1B232B, #39454F); }
+.sx-canto { position: absolute; left: 0; right: 0; height: 22px; background: linear-gradient(#FFD0A3, #F3954A 25%, #E07B2C 60%, #7D3A0B); box-shadow: 0 12px 22px rgb(0 0 0 / .55); transform: scaleY(0); transform-origin: 50% 0; }
 .sx-vano svg { width: 100%; height: 100%; max-width: 520px; }
-.sx-motor { animation: sx-ralenti .16s linear infinite alternate; }
-.sx-polea { transform-origin: 270px 352px; animation: sx-gira .5s linear infinite; }
-@keyframes sx-ralenti { from { transform: translate(-.8px, .8px); } to { transform: translate(.8px, -.8px); } }
+.sx-motor { animation: sx-ralenti .11s linear infinite alternate; }
+.sx-polea { transform-origin: 274px 356px; animation: sx-gira .45s linear infinite; }
+@keyframes sx-ralenti { from { transform: translate(-.7px, .6px); } to { transform: translate(.7px, -.6px); } }
 @keyframes sx-gira { to { transform: rotate(1turn); } }
+@keyframes sx-aviso-luz { from { opacity: 0; } to { opacity: 1; } }
 .sorpresa-velocimetro { display: grid; place-items: center; }
-.sx-reloj { width: min(88vw, 70vh, 400px); filter: drop-shadow(0 12px 22px rgb(0 0 0 / .45)); }
-.sx-reloj svg { display: block; width: 100%; }
-.sx-aguja { transform-origin: 150px 150px; }
-.sx-lema { transform-origin: 150px 230px; }
-.sx-aviso { position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: max(10px, 50% - 230px); right: max(10px, 50% - 230px); padding: 11px 16px 12px; border-left: 7px solid var(--acento); border-radius: 12px; background: var(--tinta); color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .3); }
-.sx-aviso b { display: block; color: var(--acento); font-size: .9rem; }
-.sx-aviso span { font-size: 1.1rem; font-weight: 650; }
+.sx-reloj { position: relative; width: min(90vw, 74vh, 420px); aspect-ratio: 1; }
+.sx-bisel { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, #F4F7F9, #7D8A95 12%, #DDE4EA 24%, #56636E 38%, #C3CDD5 50%, #F4F7F9 58%, #6D7A85 72%, #DDE4EA 84%, #7D8A95 93%, #F4F7F9); box-shadow: 0 22px 40px rgb(0 0 0 / .55), inset 0 0 0 2px rgb(0 0 0 / .3); }
+.sx-reloj svg { position: relative; display: block; width: 100%; }
+.sx-aguja path { transform-origin: 150px 150px; transform: rotate(-120deg); }
+.sx-aviso { position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: max(10px, 50% - 230px); right: max(10px, 50% - 230px); display: flex; align-items: center; gap: 11px; padding: 11px 14px 11px 12px; border-radius: 22px; background: rgb(250 251 252 / .96); color: var(--tinta); box-shadow: 0 0 0 .5px rgb(0 0 0 / .16), 0 10px 26px rgb(0 0 0 / .3); }
+.sx-aviso img { width: 40px; height: 40px; border-radius: 10px; }
+.sx-aviso div { flex: 1; min-width: 0; }
+.sx-aviso b { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 700; }
+.sx-aviso small { color: var(--tinta-suave); font-weight: 400; }
+.sx-aviso span { display: block; font-size: 1rem; line-height: 1.25; }

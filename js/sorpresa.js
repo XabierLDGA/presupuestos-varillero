@@ -126,10 +126,59 @@ function programar(pausa = 0) {
   }, espera);
 }
 
+// ── El botón que se hace de rogar ──
+// Una de cada seis veces, «Crear presupuesto» pregunta antes quién es un crack.
+// Con el siguiente toque da la respuesta y crea el presupuesto. Si no se le toca
+// en unos segundos vuelve a su texto, y entonces ya no pregunta otra vez.
+const PREGUNTA = '¿Quién es un crack?';
+const RESPUESTA = 'Correcto, Xabi';
+const UNA_DE_CADA = 6;
+const ESPERA_PREGUNTA_MS = 8_000;
+const RESPUESTA_MS = 1_000;
+
+/** @param {() => boolean} puede  false cuando no toca bromear (editando o sin nada que crear) */
+export function hacerDeRogar(boton, puede, accion) {
+  let siempre = new URLSearchParams(location.search).get('sorpresa') === 'boton';   // para probarlo
+  let yaPregunto = false;
+  let respondiendo = false;
+  let texto = '';
+  let vuelta;
+  const mover = (pasos, duration) => boton.animate(pasos.map((transform) => ({ transform })), { duration, easing: 'ease-out' });
+
+  boton.addEventListener('click', () => {
+    if (respondiendo) return;
+    clearTimeout(vuelta);
+    // Si entretanto se ha cambiado el texto (al ponerse a editar), la broma se anula.
+    if (boton.textContent === PREGUNTA) {
+      respondiendo = true;
+      boton.textContent = RESPUESTA;
+      mover(['scale(.9)', 'scale(1.1)', 'none'], 300);
+      setTimeout(() => {
+        respondiendo = false;
+        yaPregunto = false;
+        if (boton.textContent === RESPUESTA) boton.textContent = texto;
+        accion();
+      }, RESPUESTA_MS);
+      return;
+    }
+    if (puede() && !yaPregunto && (siempre || Math.random() < 1 / UNA_DE_CADA)) {
+      siempre = false;
+      yaPregunto = true;
+      texto = boton.textContent;
+      boton.textContent = PREGUNTA;
+      mover(['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-4px)', 'translateX(2px)', 'none'], 380);
+      vuelta = setTimeout(() => { if (boton.textContent === PREGUNTA) boton.textContent = texto; }, ESPERA_PREGUNTA_MS);
+      return;
+    }
+    yaPregunto = false;
+    accion();
+  });
+}
+
 export function iniciarSorpresa() {
   // ?sorpresa en la dirección la lanza al momento (para probarla); con
   // ?sorpresa=cristal (o cualquier otro nombre de FORMAS) se elige la forma.
   const prueba = new URLSearchParams(location.search).get('sorpresa');
-  if (prueba !== null) mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
+  if (prueba !== null && prueba !== 'boton') mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
   else programar();
 }

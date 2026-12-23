@@ -1,5 +1,6 @@
 // 🥚 Easter egg: al abrir la app, entre 15 s y 2 min al azar, sale una tarjeta de
-// una de estas dos formas, a cara o cruz:
+// una de doce formas, sin repetir ninguna hasta que hayan salido todas. Diez
+// están en sorpresa-formas.js; las dos primeras, aquí:
 //  · baja: ocupa toda la pantalla y baja muy despacio. Mientras pasa no deja
 //    tocar la app.
 //  · rebota: pequeña, rebota por los bordes, se va frenando hasta pararse y sale
@@ -7,10 +8,12 @@
 // Cuando acaba, espera 30 s fijos y vuelve a contar entre 15 s y 2 min al azar.
 // Nunca sale en el PDF.
 //
-// Para poner una imagen en vez del texto: deja la imagen en assets/ y pon su
+// Para poner una imagen en vez del texto (solo en «baja» y «rebota»): deja la imagen en assets/ y pon su
 // ruta en IMAGEN (por ejemplo 'assets/sorpresa.jpg'); añádela también a sw.js.
 
-export const TEXTO = 'No olvides que Xabi es un crack';
+import { FORMAS_NUEVAS, FRASE, INTRO, TAPAN } from './sorpresa-formas.js';
+
+export const TEXTO = `${INTRO} ${FRASE}`;
 export const IMAGEN = '';
 
 const MINIMO_MS = 15_000;
@@ -48,15 +51,22 @@ function crearCapa(forma) {
   const capa = document.createElement('div');
   capa.className = `sorpresa sorpresa-${forma}`;
   capa.setAttribute('aria-hidden', 'true');
-  capa.innerHTML = `<div class="sorpresa-tarjeta">${IMAGEN ? `<img src="${IMAGEN}" alt="">` : `<p>${TEXTO}</p>`}</div>`;
+  if (forma in FORMAS_NUEVAS) {
+    if (TAPAN.includes(forma)) taparToques(capa); else capa.style.pointerEvents = 'none';
+  } else capa.innerHTML = `<div class="sorpresa-tarjeta">${IMAGEN ? `<img src="${IMAGEN}" alt="">` : `<p>${TEXTO}</p>`}</div>`;
   document.body.append(capa);
   return capa;
 }
 
-async function bajar(capa) {
-  // Mientras pasa, la capa se traga los toques y el desplazamiento.
+/** Mientras pasa, la capa se traga los toques y el desplazamiento. */
+function taparToques(capa) {
+  capa.style.touchAction = 'none';
   for (const ev of ['touchstart', 'touchmove', 'wheel']) capa.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+async function bajar(capa) {
+  taparToques(capa);
   await capa.firstElementChild.animate(
     [{ transform: 'translateY(-100%)' }, { transform: 'translateY(100%)' }],
     { duration: BAJADA_MS, easing: 'linear', fill: 'forwards' },
@@ -85,9 +95,19 @@ async function rebotarYSaltar(capa) {
   ], { duration: SALTO_MS, fill: 'forwards' }).finished;
 }
 
-const FORMAS = { baja: bajar, rebota: rebotarYSaltar };
+const FORMAS = { baja: bajar, rebota: rebotarYSaltar, ...FORMAS_NUEVAS };
 
-async function mostrar(forma = Math.random() < 0.5 ? 'baja' : 'rebota') {
+/** Reparte los nombres como una baraja: al azar, sin repetir hasta acabarla. */
+export function barajar(nombres) {
+  let mazo = [];
+  return () => {
+    if (!mazo.length) mazo = [...nombres];
+    return mazo.splice(Math.floor(Math.random() * mazo.length), 1)[0];
+  };
+}
+const siguiente = barajar(Object.keys(FORMAS));
+
+async function mostrar(forma = siguiente()) {
   const capa = crearCapa(forma);
   try {
     await FORMAS[forma](capa);
@@ -108,7 +128,7 @@ function programar(pausa = 0) {
 
 export function iniciarSorpresa() {
   // ?sorpresa en la dirección la lanza al momento (para probarla); con
-  // ?sorpresa=baja o ?sorpresa=rebota se elige la forma.
+  // ?sorpresa=cristal (o cualquier otro nombre de FORMAS) se elige la forma.
   const prueba = new URLSearchParams(location.search).get('sorpresa');
   if (prueba !== null) mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
   else programar();

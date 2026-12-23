@@ -513,7 +513,7 @@
       <dl class="ficha">
         <div>
           <dt>Estado</dt>
-          <dd><span class="pill warn">Prototipo 0.7.7</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
+          <dd><span class="pill warn">Prototipo 0.8.0</span><br><span style="color:var(--ink-faint)">con sus tablas de precios</span></dd>
         </div>
         <div>
           <dt>Dirección</dt>
@@ -996,11 +996,11 @@ npm start    # http://localhost:8080</code></pre>
         <span class="sev info">Easter egg</span>
         <h3>Una tarjeta sorpresa</h3>
         <p>
-          Al abrir la app, en un momento al azar entre 15 segundos y 2 minutos, sale una tarjeta naranja que dice «No olvides que Xabi es un crack», de una de dos formas al azar: o baja despacio ocupando toda la pantalla (10 segundos, sin dejar tocar la app), o sale en pequeño, rebota por los bordes durante 8 segundos frenando hasta pararse y se va de un salto hacia arriba (los toques pasan a la app). Cuando termina espera
+          Al abrir la app, en un momento al azar entre 15 segundos y 2 minutos, sale una tarjeta naranja que dice «No olvides que Xabi es un crack», de una de doce formas, al azar y sin repetir ninguna hasta que hayan salido todas. Las dos primeras: o baja despacio ocupando toda la pantalla (10 segundos, sin dejar tocar la app), o sale en pequeño, rebota por los bordes durante 8 segundos frenando hasta pararse y se va de un salto hacia arriba (los toques pasan a la app). Las otras diez están en <code>js/sorpresa-formas.js</code>: <code>cristal</code>, <code>granizo</code>, <code>varilla</code>, <code>vaho</code> y <code>faros</code> tapan la pantalla unos segundos; <code>grua</code>, <code>ticket</code>, <code>capo</code>, <code>velocimetro</code> y <code>avisos</code> no. Cuando termina espera
           30 segundos fijos y vuelve a contar entre 15 segundos y 2 minutos al azar. Con la app en segundo plano no sale. Está en <code>js/sorpresa.js</code>: el texto
-          está en <code>TEXTO</code>, y para poner una imagen basta con dejarla en
+          está en <code>js/sorpresa-formas.js</code> (<code>INTRO</code>, <code>FRASE</code> y <code>LINEAS</code>), y para poner una imagen en esas dos primeras basta con dejarla en
           <code>assets/</code>, poner su ruta en <code>IMAGEN</code> y añadirla a <code>sw.js</code>.
-          Añadiendo <code>?sorpresa</code> a la dirección sale al momento, para probarla (<code>?sorpresa=baja</code> o <code>?sorpresa=rebota</code> para elegir la forma). Nunca sale
+          Añadiendo <code>?sorpresa</code> a la dirección sale al momento, para probarla (<code>?sorpresa=cristal</code>, o cualquier otro nombre, para elegir la forma). Nunca sale
           en el PDF.
         </p>
       </div>

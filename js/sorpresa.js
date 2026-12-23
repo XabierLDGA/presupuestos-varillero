@@ -127,18 +127,16 @@ function programar(pausa = 0) {
 }
 
 // ── El botón que se hace de rogar ──
-// Una de cada seis veces, «Crear presupuesto» pregunta antes quién es un crack.
+// «Crear presupuesto» siempre pregunta antes quién es un crack.
 // Con el siguiente toque da la respuesta y crea el presupuesto. Si no se le toca
 // en unos segundos vuelve a su texto, y entonces ya no pregunta otra vez.
 const PREGUNTA = '¿Quién es un crack?';
 const RESPUESTA = 'Correcto, Xabi';
-const UNA_DE_CADA = 6;
 const ESPERA_PREGUNTA_MS = 8_000;
 const RESPUESTA_MS = 1_000;
 
 /** @param {() => boolean} puede  false cuando no toca bromear (editando o sin nada que crear) */
 export function hacerDeRogar(boton, puede, accion) {
-  let siempre = new URLSearchParams(location.search).get('sorpresa') === 'boton';   // para probarlo
   let yaPregunto = false;
   let respondiendo = false;
   let texto = '';
@@ -161,8 +159,7 @@ export function hacerDeRogar(boton, puede, accion) {
       }, RESPUESTA_MS);
       return;
     }
-    if (puede() && !yaPregunto && (siempre || Math.random() < 1 / UNA_DE_CADA)) {
-      siempre = false;
+    if (puede() && !yaPregunto) {
       yaPregunto = true;
       texto = boton.textContent;
       boton.textContent = PREGUNTA;
@@ -179,6 +176,7 @@ export function iniciarSorpresa() {
   // ?sorpresa en la dirección la lanza al momento (para probarla); con
   // ?sorpresa=cristal (o cualquier otro nombre de FORMAS) se elige la forma.
   const prueba = new URLSearchParams(location.search).get('sorpresa');
+  // «boton» no es una tarjeta: es el enlace para probar hacerDeRogar.
   if (prueba !== null && prueba !== 'boton') mostrar(Object.hasOwn(FORMAS, prueba) ? prueba : undefined).then(() => programar(PAUSA_MS));
   else programar();
 }

@@ -118,7 +118,7 @@ async function cristal(capa) {
   });
 }
 
-// ── granizo: caen bolas sobre la chapa y las abolladuras escriben la frase ──
+// ── granizo: caen piedras hexagonales sobre la chapa y las abolladuras escriben la frase ──
 async function granizo(capa) {
   const { clientWidth: W, clientHeight: H } = capa;
   const chapa = crearLienzo(W, H);
@@ -142,7 +142,7 @@ async function granizo(capa) {
       if (data[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) bolas.push({ x, y, r: paso * 0.6 });
     }
   }
-  for (const b of bolas) { b.t = 500 + 3700 * Math.sqrt(Math.random()); b.dx = azar(-60, 60); }
+  for (const b of bolas) { b.t = 500 + 3700 * Math.sqrt(Math.random()); b.dx = azar(-60, 60); b.giro = azar(0, 6); b.gira = azar(-5, 5); }
   const abollar = ({ x, y, r }) => {
     const g = chapa.createRadialGradient(x - r * 0.2, y - r * 0.3, 0, x, y, r);
     g.addColorStop(0, '#3A1B06'); g.addColorStop(0.7, '#7A3B10'); g.addColorStop(1, '#C96A24');
@@ -170,7 +170,10 @@ async function granizo(capa) {
         x -= b.dx * q; y += -90 * q + 200 * q * q; r *= 1 - q;
       }
       cielo.fillStyle = '#fff'; cielo.strokeStyle = '#8FA3B2'; cielo.lineWidth = 1;
-      cielo.beginPath(); cielo.arc(x, y, r, 0, 7); cielo.fill(); cielo.stroke();
+      const giro = b.giro + (b.gira * (t - b.t)) / CAIDA;
+      cielo.beginPath();
+      for (let k = 0; k < 6; k++) cielo.lineTo(x + Math.cos(giro + (k * Math.PI) / 3) * r * 1.1, y + Math.sin(giro + (k * Math.PI) / 3) * r * 1.1);
+      cielo.closePath(); cielo.fill(); cielo.stroke();
     }
   });
   await anima(capa, [{ transform: 'none' }, { transform: 'translateY(100%)' }], 600, { easing: 'ease-in' });
